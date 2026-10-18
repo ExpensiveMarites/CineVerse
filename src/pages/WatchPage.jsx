@@ -29,10 +29,30 @@ function WatchPage() {
     const [season, setSeason] = useState(1);
     const [episode, setEpisode] = useState(1);
     const [serverId, setServerId] = useState(DEFAULT_SERVER_ID);
+    const [playerExpanded, setPlayerExpanded] = useState(false);
     const [recommendations, setRecommendations] = useState([]);
     const [seasonEpisodes, setSeasonEpisodes] = useState([]);
 
     const appliedQueryParamsRef = useRef(null);
+
+    useEffect(() => {
+        if (!playerExpanded) return;
+
+        const handleKeyDown = (event) => {
+            if (event.key === "Escape") {
+                setPlayerExpanded(false);
+            }
+        };
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [playerExpanded]);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -239,14 +259,27 @@ function WatchPage() {
                     <div className={`grid items-start gap-6 md:gap-8 lg:gap-10 ${isMovie ? "grid-cols-1" : "xl:grid-cols-[1.7fr_0.8fr]"}`}>
                         {/* MAIN CONTENT: player + about/details */}
                         <div className="min-w-0 space-y-6">
-                            <div className="overflow-hidden rounded-[1.5rem] border border-white/10 bg-black/80 shadow-xl">
-                                <div className="relative aspect-video w-full overflow-hidden bg-black">
+                            <div
+                                className={`rounded-[1.5rem] border border-white/10 bg-black/80 shadow-xl ${
+                                    playerExpanded
+                                        ? "overflow-visible border-0 bg-transparent shadow-none"
+                                        : "overflow-hidden"
+                                }`}
+                            >
+                                <div
+                                    className={`relative w-full overflow-hidden bg-black ${
+                                        playerExpanded
+                                            ? "fixed inset-0 z-[1000] h-dvh"
+                                            : "aspect-video"
+                                    }`}
+                                >
                                     <iframe
                                         key={`${mediaType}-${mediaId}-${serverId}-${season}-${episode}`}
                                         src={embedUrl}
                                         title="Watch player"
                                         className="h-full w-full"
                                         allowFullScreen
+                                        allow="fullscreen"
                                         onLoad={(e) => {
                                             // Prevent iframe from stealing focus and scrolling page
                                             setTimeout(() => {
@@ -254,6 +287,15 @@ function WatchPage() {
                                             }, 50);
                                         }}
                                     />
+                                    <button
+                                        type="button"
+                                        onClick={() => setPlayerExpanded((expanded) => !expanded)}
+                                        aria-label={playerExpanded ? "Exit expanded player" : "Expand player"}
+                                        aria-pressed={playerExpanded}
+                                        className="absolute right-3 top-3 z-10 rounded-lg bg-black/75 px-3 py-2 text-sm text-white transition hover:bg-black"
+                                    >
+                                        {playerExpanded ? "Exit expanded player" : "Expand player"}
+                                    </button>
                                 </div>
 
                                 <div className="flex flex-col gap-4 p-4 sm:p-6 md:flex-row md:items-end md:justify-between">

@@ -11,8 +11,8 @@ export const EMBED_SERVERS = [
     {
         id: "vidrock",
         name: "VidRock",
-        movie: "https://vidrock.ru/movie",
-        tv: "https://vidrock.ru/tv",
+        movie: "https://vidrock.to/movie",
+        tv: "https://vidrock.to/tv",
     },
     {
         id: "vidfast",
