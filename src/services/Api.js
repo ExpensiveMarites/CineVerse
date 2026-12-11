@@ -1,36 +1,34 @@
 const API_KEY = "41f5760a47d628244e79423b6ce18616";
 const BASE_URL = "https://api.themoviedb.org/3";
 
+// Each server builds its own URL, because providers don't all use the same
+// format for TV episodes. Checked 2026-12: VidSrc (vsembed.ru) showed
+// "MEDIA NOT FOUND" for every movie and episode, and VidCore loaded a blank
+// page, so both were replaced with VidLink.
 export const EMBED_SERVERS = [
     {
         id: "vidzee",
         name: "Vidzee",
-        movie: "https://player.vidzee.wtf/embed/movie",
-        tv: "https://player.vidzee.wtf/embed/tv",
+        movieUrl: (id) => `https://player.vidzee.wtf/embed/movie/${id}`,
+        tvUrl: (id, s, e) => `https://player.vidzee.wtf/embed/tv/${id}/${s}/${e}`,
+    },
+    {
+        id: "vidlink",
+        name: "VidLink",
+        movieUrl: (id) => `https://vidlink.pro/movie/${id}`,
+        tvUrl: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}`,
     },
     {
         id: "vidrock",
         name: "VidRock",
-        movie: "https://vidrock.to/movie",
-        tv: "https://vidrock.to/tv",
+        movieUrl: (id) => `https://vidrock.to/movie/${id}`,
+        tvUrl: (id, s, e) => `https://vidrock.to/tv/${id}/${s}/${e}`,
     },
     {
         id: "vidfast",
         name: "VidFast",
-        movie: "https://vidfast.vc/movie",
-        tv: "https://vidfast.vc/tv",
-    },
-    {
-        id: "vidsrc",
-        name: "VidSrc",
-        movie: "https://vsembed.ru/embed/movie",
-        tv: "https://vsembed.ru/embed/tv",
-    },
-    {
-        id: "vidcore",
-        name: "VidCore",
-        movie: "https://www.vidcore.org/embed/movie",
-        tv: "https://www.vidcore.org/embed/tv",
+        movieUrl: (id) => `https://vidfast.vc/movie/${id}`,
+        tvUrl: (id, s, e) => `https://vidfast.vc/tv/${id}/${s}/${e}`,
     },
 ];
 
@@ -198,7 +196,7 @@ export const fetchMovieVideos = async (movieId) => {
 export const getVidSrcMovieUrl = (movieId) => {
     return {
         providers: EMBED_SERVERS.map((server) =>
-            `${server.movie}/${movieId}`
+            server.movieUrl(movieId)
         ),
     };
 };
@@ -206,7 +204,7 @@ export const getVidSrcMovieUrl = (movieId) => {
 export const getVidSrcTVUrl = (tvId, season, episode) => {
     return {
         providers: EMBED_SERVERS.map((server) =>
-            `${server.tv}/${tvId}/${season}/${episode}`
+            server.tvUrl(tvId, season, episode)
         ),
     };
 };

@@ -160,7 +160,7 @@ function MoviesDetail() {
         <div className="fixed inset-0 bg-black z-50 flex items-center justify-center p-6 overflow-hidden">
 
             {/* MODAL WRAPPER */}
-            <div className="relative w-full max-w-6xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 shadow-[0_0_120px_rgba(0,0,0,0.9)] bg-black">
+            <div className="relative w-full max-w-6xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 shadow-[0_0_120px_rgba(0,0,0,0.9)] bg-black">
 
                 {/* CLOSE BUTTON */}
                 <button
@@ -230,12 +230,12 @@ function MoviesDetail() {
                 </div>
 
                 {/* CONTENT */}
-                <div className="p-6 md:p-10 bg-black text-white">
+                <div className="p-4 sm:p-6 md:p-10 bg-black text-white">
 
-                    <div className="md:flex gap-10 -mt-20 relative z-10">
+                    <div className="md:flex gap-10 -mt-12 sm:-mt-20 relative z-10">
 
                         {/* POSTER */}
-                        <div className="w-40 md:w-64 flex-shrink-0">
+                        <div className="w-28 sm:w-40 md:w-64 flex-shrink-0 mb-4 md:mb-0">
                             <div className="rounded-xl overflow-hidden shadow-2xl border border-white/10">
                                 <img
                                     src={getImageUrl(movie?.poster_path)}
@@ -248,7 +248,7 @@ function MoviesDetail() {
                         {/* INFO */}
                         <div className="flex-1">
 
-                            <h1 className="text-3xl md:text-5xl font-bold tracking-tight">
+                            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight">
                                 {movie?.title}
                                 <span className="text-white/40 ml-3 text-2xl">
                                     ({movie?.release_date?.split("-")[0]})
