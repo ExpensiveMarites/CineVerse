@@ -213,7 +213,7 @@ function Navbar() {
                         }}
                         className="w-full rounded-lg bg-brand-red px-3 py-3 text-base font-semibold text-white"
                       >
-                        Log in / Sign up
+                        Sign up
                       </button>
                     )}
                   </div>
