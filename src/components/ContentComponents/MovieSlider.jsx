@@ -122,7 +122,7 @@ function MovieSlider({
           <div className="flex space-x-2">
             <button
               onClick={scrollLeft}
-              className="p-2 rounded-full bg-black/40 backdrop-blur-xl border border-white/10 hover:bg-red-700 hover:shadow-[0_0_18px_rgba(255,0,0,0.28)] text-white transition-all duration-200"
+              className="p-2 rounded-full bg-black/40 backdrop-blur-xl border border-white/10 hover:bg-red-700 hover:shadow-[0_0_18px_rgba(255,0,0,0.28)] text-neutral-950 transition-all duration-200"
               aria-label="Scroll Left"
             >
               <svg
@@ -143,7 +143,7 @@ function MovieSlider({
 
             <button
               onClick={scrollRight}
-              className="p-2 rounded-full bg-black/40 backdrop-blur-xl border border-white/10 hover:bg-red-700 hover:shadow-[0_0_18px_rgba(255,0,0,0.28)] text-white transition-all duration-200"
+              className="p-2 rounded-full bg-black/40 backdrop-blur-xl border border-white/10 hover:bg-red-700 hover:shadow-[0_0_18px_rgba(255,0,0,0.28)] text-neutral-950 transition-all duration-200"
               aria-label="Scroll Right"
             >
               <svg
@@ -221,7 +221,7 @@ function MovieSlider({
 
                           {/* BUTTON */}
                           <button onClick={() => openMedia(item.id, type)}
-                            className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-md text-sm"
+                            className="w-full bg-red-600 hover:bg-red-700 text-neutral-950 py-2 rounded-md text-sm"
                           >
                             View Details
                           </button>

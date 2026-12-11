@@ -32,7 +32,7 @@ function ScrollToTop() {
             <button
                 type="button"
                 onClick={scrollToTop}   // 🔥 FIX: missing click handler
-                className={`bg-red-700 hover:bg-yellow-500 text-white p-2.5 rounded-full shadow-lg transition-all duration-300 focus:outline-none ${isVisible
+                className={`bg-red-700 hover:bg-yellow-500 text-neutral-950 p-2.5 rounded-full shadow-lg transition-all duration-300 focus:outline-none ${isVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-10 pointer-events-none"
                     }`}

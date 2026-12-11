@@ -205,7 +205,7 @@ function SearchOverlay({ open, onClose }) {
                                             setActive(0);
                                         }}
                                         className={`rounded-full px-3 py-1.5 text-sm transition ${
-                                            tab === t.id ? "bg-brand-red text-white" : "bg-white/5 text-neutral-300 hover:bg-white/10"
+                                            tab === t.id ? "bg-brand-red text-neutral-950" : "bg-white/5 text-neutral-300 hover:bg-white/10"
                                         }`}
                                     >
                                         {t.label} <span className="opacity-70">{counts[t.id]}</span>
@@ -300,7 +300,7 @@ function SearchOverlay({ open, onClose }) {
                                                         {item.media_type === "tv" ? <Tv size={28} /> : <Film size={28} />}
                                                     </div>
                                                 )}
-                                                <span className={`absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${item.media_type === "tv" ? "bg-yellow-400 text-black" : "bg-brand-red text-white"}`}>
+                                                <span className={`absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${item.media_type === "tv" ? "bg-yellow-400 text-black" : "bg-brand-red text-neutral-950"}`}>
                                                     {item.media_type === "tv" ? "TV" : "Movie"}
                                                 </span>
                                             </div>

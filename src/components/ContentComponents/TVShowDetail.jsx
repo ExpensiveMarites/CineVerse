@@ -8,6 +8,8 @@ import {
 
 import { useMovies } from "../../context/MoviesContext";
 import FavoriteButton from "../SharedComponents/FavoriteButton";
+import TrailerHero from "./TrailerHero";
+import MoreLikeThis from "./MoreLikeThis";
 
 function TVShowDetail() {
     const navigate = useNavigate();
@@ -25,56 +27,7 @@ function TVShowDetail() {
     const [loading, setLoading] = useState(true);
     const [selectedSeason, setSelectedSeason] = useState(null);
     const [episodesBySeason, setEpisodesBySeason] = useState({});
-
-    const playerRef = useRef(null);
-    const ytPlayerRef = useRef(null);
     const seasonRequestRef = useRef(0);
-    const trailer = videos?.length > 0 ? videos[0] : null;
-    const [isMuted, setIsMuted] = useState(true);
-
-    const loadYouTubeAPI = () => {
-        if (window.YT && window.YT.Player) return;
-
-        const tag = document.createElement("script");
-        tag.src = "https://www.youtube.com/iframe_api";
-        document.body.appendChild(tag);
-    };
-
-    useEffect(() => {
-        if (!trailer?.key) return;
-
-        loadYouTubeAPI();
-
-        const initPlayer = () => {
-            ytPlayerRef.current = new window.YT.Player("tv-yt-player", {
-                videoId: trailer.key,
-                playerVars: {
-                    autoplay: 1,
-                    mute: 1,
-                    controls: 0,
-                    rel: 0,
-                    modestbranding: 1,
-                    playsinline: 1,
-                    fs: 0,
-                },
-                events: {
-                    onReady: (event) => event.target.playVideo(),
-                    onStateChange: (event) => {
-                        if (event.data === window.YT.PlayerState.ENDED) {
-                            event.target.seekTo(0);
-                            event.target.playVideo();
-                        }
-                    },
-                },
-            });
-        };
-
-        window.onYouTubeIframeAPIReady = initPlayer;
-
-        if (window.YT && window.YT.Player) {
-            initPlayer();
-        }
-    }, [trailer]);
 
 
 
@@ -154,18 +107,6 @@ function TVShowDetail() {
         );
     }
 
-    const toggleSound = () => {
-        if (!ytPlayerRef.current) return;
-
-        if (isMuted) {
-            ytPlayerRef.current.unMute();
-        } else {
-            ytPlayerRef.current.mute();
-        }
-
-        setIsMuted((prev) => !prev);
-    };
-
 
     const formatRuntime = (m) =>
         !m ? "N/A" : `${Math.floor(m / 60)}h ${m % 60}m`;
@@ -211,7 +152,7 @@ function TVShowDetail() {
         <div className="fixed inset-0 bg-black z-50 flex items-center justify-center p-6 overflow-hidden">
 
             {/* MODAL */}
-            <div className="relative w-full max-w-7xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 shadow-[0_0_120px_rgba(0,0,0,0.9)] bg-black">
+            <div data-media-modal className="relative w-full max-w-7xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 shadow-[0_0_120px_rgba(0,0,0,0.9)] bg-black">
 
                 {/* CLOSE */}
                 <button
@@ -225,60 +166,7 @@ function TVShowDetail() {
                 </button>
 
                 {/* HERO */}
-                <div className="relative h-[45vh] md:h-[55vh] w-full overflow-hidden">
-
-                    {videosLoading ? (
-                        <div className="w-full h-full flex items-center justify-center text-white/60">
-                            Loading trailer...
-                        </div>
-                    ) : trailer ? (
-                        <>
-                            {/* 🎬 YOUTUBE PLAYER */}
-                            <div
-                                id="tv-yt-player"
-                                ref={playerRef}
-                                className="absolute top-1/2 left-1/2 w-[120%] h-[120%] -translate-x-1/2 -translate-y-1/2 scale-100 brightness-110 contrast-110"
-                            />
-
-                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,black_90%)] opacity-60" />
-
-                            <button
-                                onClick={toggleSound}
-                                className="absolute bottom-10 right-6 bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full text-sm hover:bg-black/80 border border-white/10"
-                            >
-                                {isMuted ? "Unmute 🔊" : "Mute 🔇"}
-                            </button>
-                        </>
-                    ) : (
-                        <>
-
-                            <div className="relative w-full h-full">
-                                <img
-                                    src={getImageUrl(tv?.backdrop_path, "original")}
-                                    className="w-full h-full object-cover scale-105"
-                                    alt="backdrop"
-                                />
-
-                                {/* fallback to poster if no backdrop */}
-                                {!tv?.backdrop_path && (
-                                    <img
-                                        src={tv?.poster_path ? getImageUrl(tv.poster_path) : ""}
-                                        className="absolute inset-0 w-full h-full object-cover opacity-60"
-                                        alt="poster-fallback"
-                                    />
-                                )}
-
-                                {/* cinematic overlays */}
-                                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
-                                <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
-
-                                {/* subtle animated glow */}
-                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,0,0,0.15),transparent_70%)] animate-pulse" />
-                            </div>
-                        </>
-                    )}
-                </div>
+                <TrailerHero media={tv} videos={videos} videosLoading={videosLoading} />
 
                 {/* CONTENT */}
                 <div className="p-4 sm:p-6 md:p-10 bg-black text-white">
@@ -363,7 +251,7 @@ function TVShowDetail() {
 
                                 <button
                                     onClick={handleWatchFirstEpisode}
-                                    className="flex-1 bg-brand-red hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg"
+                                    className="flex-1 bg-brand-red hover:bg-red-700 text-neutral-950 font-semibold py-3 px-6 rounded-lg"
                                 >
                                     Watch Now
                                 </button>
@@ -561,6 +449,7 @@ function TVShowDetail() {
 
                     </div>
                 </div>
+                <MoreLikeThis media={tv} type="tv" />
             </div>
         </div>
     );

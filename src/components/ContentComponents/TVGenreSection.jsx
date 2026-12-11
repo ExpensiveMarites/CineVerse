@@ -145,7 +145,7 @@ function TVGenreSection() {
                             <button
                                 key={genre.id}
                                 onClick={() => setSelectedGenre(genre)}
-                                className={`snap-start px-3 py-1.5 rounded-full text-xs whitespace-nowrap border border-white/10 ${selectedGenre?.id === genre.id ? "bg-red-600 text-white" : "bg-neutral-900/60 hover:bg-neutral-800"}`}
+                                className={`snap-start px-3 py-1.5 rounded-full text-xs whitespace-nowrap border border-white/10 ${selectedGenre?.id === genre.id ? "bg-red-600 text-neutral-950" : "bg-neutral-900/60 hover:bg-neutral-800"}`}
                             >
                                 {genre.name}
                             </button>
@@ -190,7 +190,7 @@ function TVGenreSection() {
                                                 />
 
                                                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end p-2">
-                                                    <button className="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-md text-xs">
+                                                    <button className="w-full bg-red-600 hover:bg-red-700 text-neutral-950 py-2 rounded-md text-xs">
                                                         View Details
                                                     </button>
                                                 </div>

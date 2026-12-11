@@ -28,7 +28,7 @@ export function Avatar({ profile, size = 36 }) {
         );
     }
     return (
-        <span style={style} className="flex items-center justify-center rounded-full bg-brand-red text-sm font-bold text-white">
+        <span style={style} className="flex items-center justify-center rounded-full bg-brand-red text-sm font-bold text-neutral-950">
             {initials(profile?.name)}
         </span>
     );
@@ -60,7 +60,7 @@ function AccountButton() {
         return (
             <button
                 onClick={openSignIn}
-                className="whitespace-nowrap rounded-full bg-brand-red px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+                className="whitespace-nowrap rounded-full bg-brand-red px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-red-700"
             >
                 Sign up
             </button>

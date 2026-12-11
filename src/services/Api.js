@@ -3,9 +3,8 @@
 const BASE_URL = "/api/tmdb";
 
 // Each server builds its own URL, because providers don't all use the same
-// format for TV episodes. Checked 2026-12: VidSrc (vsembed.ru) showed
-// "MEDIA NOT FOUND" for every movie and episode, and VidCore loaded a blank
-// page, so both were replaced with VidLink.
+// format for TV episodes. VidSrc and VidCore came back on request: in a
+// 2026-12 check they failed on TV episodes, but they work for some movies.
 export const EMBED_SERVERS = [
     {
         id: "vidzee",
@@ -30,6 +29,18 @@ export const EMBED_SERVERS = [
         name: "VidFast",
         movieUrl: (id) => `https://vidfast.vc/movie/${id}`,
         tvUrl: (id, s, e) => `https://vidfast.vc/tv/${id}/${s}/${e}`,
+    },
+    {
+        id: "vidsrc",
+        name: "VidSrc",
+        movieUrl: (id) => `https://vsembed.ru/embed/movie/${id}`,
+        tvUrl: (id, s, e) => `https://vsembed.ru/embed/tv/${id}/${s}/${e}`,
+    },
+    {
+        id: "vidcore",
+        name: "VidCore",
+        movieUrl: (id) => `https://www.vidcore.org/embed/movie/${id}`,
+        tvUrl: (id, s, e) => `https://www.vidcore.org/embed/tv/${id}/${s}/${e}`,
     },
 ];
 
@@ -437,7 +448,10 @@ export const fetchSearchMulti = async (query, page = 1) => {
 
 // DISCOVER with server-side sort and filters (used by the genre pages)
 // sort: "popular" | "top" | "newest"; year: number | ""; minRating: number | 0
-export const fetchDiscover = async (type, { genreId, page = 1, sort = "popular", year = "", minRating = 0 } = {}) => {
+export const fetchDiscover = async (
+    type,
+    { genreId, page = 1, sort = "popular", year = "", from = "", to = "", minRating = 0, language = "", minRuntime = 0, maxRuntime = 0 } = {}
+) => {
     const isMovie = type === "movie";
     const params = new URLSearchParams({
         language: "en-US",
@@ -451,13 +465,20 @@ export const fetchDiscover = async (type, { genreId, page = 1, sort = "popular",
         params.set("vote_count.gte", "300");
     } else if (sort === "newest") {
         params.set("sort_by", isMovie ? "primary_release_date.desc" : "first_air_date.desc");
-        params.set("vote_count.gte", "20");
+        // low vote floor so brand-new titles still show, but no empty placeholders
+        params.set("vote_count.gte", "3");
         params.set(isMovie ? "primary_release_date.lte" : "first_air_date.lte", new Date().toISOString().slice(0, 10));
     } else {
         params.set("sort_by", "popularity.desc");
     }
 
     if (year) params.set(isMovie ? "primary_release_year" : "first_air_date_year", String(year));
+    const dateKey = isMovie ? "primary_release_date" : "first_air_date";
+    if (from) params.set(`${dateKey}.gte`, from);
+    if (to) params.set(`${dateKey}.lte`, to);
+    if (language) params.set("with_original_language", language);
+    if (minRuntime) params.set("with_runtime.gte", String(minRuntime));
+    if (maxRuntime) params.set("with_runtime.lte", String(maxRuntime));
     if (minRating) {
         params.set("vote_average.gte", String(minRating));
         if (!params.has("vote_count.gte")) params.set("vote_count.gte", "50");

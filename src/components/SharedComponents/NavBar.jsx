@@ -57,8 +57,8 @@ function Navbar() {
         <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-8">
           {/* LEFT */}
           <div className="flex min-w-0 items-center gap-5 lg:gap-10">
-            <Link to="/" className="whitespace-nowrap text-2xl font-black tracking-tighter lg:text-3xl">
-              <span className="text-brand-red">CINE</span>
+            <Link to="/" className="whitespace-nowrap text-2xl font-display font-bold tracking-wide lg:text-3xl">
+              <span className="gold-text">CINE</span>
               <span className="text-white">VERSE</span>
             </Link>
 
@@ -115,7 +115,7 @@ function Navbar() {
                 <Heart size={15} />
                 Favorites
                 {favorites.length > 0 && (
-                  <span className="rounded-full bg-brand-red px-1.5 text-[10px] leading-4 text-white">{favorites.length}</span>
+                  <span className="rounded-full bg-brand-red px-1.5 text-[10px] leading-4 text-neutral-950">{favorites.length}</span>
                 )}
               </NavLink>
             </div>
@@ -143,7 +143,7 @@ function Navbar() {
             >
               <Heart size={22} />
               {favorites.length > 0 && (
-                <span className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-brand-red text-[10px] text-white">
+                <span className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-brand-red text-[10px] text-neutral-950">
                   {favorites.length}
                 </span>
               )}
@@ -211,7 +211,7 @@ function Navbar() {
                           setShowMobileMenu(false);
                           auth.openSignIn();
                         }}
-                        className="w-full rounded-lg bg-brand-red px-3 py-3 text-base font-semibold text-white"
+                        className="w-full rounded-lg bg-brand-red px-3 py-3 text-base font-semibold text-neutral-950"
                       >
                         Sign up
                       </button>

@@ -1,5 +1,5 @@
 import React from "react";
-import CinematicHero from "../components/HomeComponents/CinematicHero";
+import SpotlightStage from "../components/HomeComponents/SpotlightStage";
 import ContinueWatching from "../components/HomeComponents/ContinueWatching";
 import Top10Row from "../components/HomeComponents/Top10Row";
 import GenreTiles from "../components/HomeComponents/GenreTiles";
@@ -13,8 +13,8 @@ function TVShowContent() {
     if (error) return <LoadError error={error} what="TV shows" />;
 
     return (
-        <div className="bg-neutral-950 pb-16">
-            <CinematicHero items={trendingTV} type="tv" label="Featured TV" />
+        <div className="bg-transparent pb-16">
+            <SpotlightStage items={trendingTV} type="tv" label="Trending series" />
             <ContinueWatching type="tv" />
             <Top10Row items={trendingTV} type="tv" title="Top 10 shows this week" />
             <PosterRow

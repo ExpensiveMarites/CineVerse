@@ -19,7 +19,7 @@ function PlayerModal({ id, type, onClose, season, episode }) {
             {/* CLOSE BUTTON */}
             <button
                 onClick={onClose}
-                className="absolute top-4 right-4 z-[1000] text-white text-3xl bg-black/50 px-3 py-1 rounded-full hover:bg-red-700"
+                className="absolute top-4 right-4 z-[1000] text-neutral-950 text-3xl bg-black/50 px-3 py-1 rounded-full hover:bg-red-700"
             >
                 ✕
             </button>

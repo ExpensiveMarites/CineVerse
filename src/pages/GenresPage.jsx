@@ -14,7 +14,7 @@ export function TypeSwitch({ value, onChange }) {
                     key={t.id}
                     onClick={() => onChange(t.id)}
                     className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                        value === t.id ? "bg-brand-red text-white" : "text-neutral-300 hover:text-white"
+                        value === t.id ? "bg-brand-red text-neutral-950" : "text-neutral-300 hover:text-neutral-950"
                     }`}
                 >
                     {t.label}
@@ -33,7 +33,7 @@ function GenresPage() {
     const getCover = useGenreCovers(type, list);
 
     return (
-        <div className="min-h-screen bg-neutral-950 pb-16 pt-24 text-white sm:pt-28">
+        <div className="min-h-screen bg-transparent pb-16 pt-24 text-white sm:pt-28">
             <div className="mx-auto max-w-screen-2xl px-4 sm:px-8">
                 <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
                     <div>

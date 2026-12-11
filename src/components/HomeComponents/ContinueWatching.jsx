@@ -61,7 +61,7 @@ function ContinueWatching({ type }) {
                             onClick={() => removeFromHistory(item.id, item.type)}
                             aria-label={`Remove ${item.title} from continue watching`}
                             title="Remove"
-                            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-brand-red sm:opacity-0 sm:group-hover:opacity-100"
+                            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-neutral-950 transition hover:bg-brand-red sm:opacity-0 sm:group-hover:opacity-100"
                         >
                             <X size={14} />
                         </button>

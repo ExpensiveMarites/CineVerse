@@ -82,8 +82,8 @@ function SignInModal() {
                         </button>
 
                         <div className="p-6 sm:p-8">
-                            <p className="text-2xl font-black tracking-tighter">
-                                <span className="text-brand-red">CINE</span>VERSE
+                            <p className="text-2xl font-display font-bold tracking-wide">
+                                <span className="gold-text">CINE</span>VERSE
                             </p>
                             <h2 className="mt-4 text-2xl font-bold">Log in or sign up</h2>
                             <p className="mt-1 text-sm text-neutral-400">New here? Your account is created automatically. Keep your Favorites and progress on every device.</p>
@@ -141,7 +141,7 @@ function SignInModal() {
                                         <button
                                             type="submit"
                                             disabled={status === "sending"}
-                                            className="mt-3 w-full rounded-lg bg-brand-red px-4 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                                            className="mt-3 w-full rounded-lg bg-brand-red px-4 py-3 font-semibold text-neutral-950 transition hover:bg-red-700 disabled:opacity-60"
                                         >
                                             {status === "sending" ? "Sending link…" : "Email me a login link"}
                                         </button>

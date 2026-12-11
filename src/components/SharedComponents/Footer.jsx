@@ -10,7 +10,7 @@ function Footer() {
           <div>
             <Link to="/" className="mb-4 inline-block">
               <span className="text-2xl font-bold">
-                <span className="text-brand-red">CINE</span>
+                <span className="gold-text">CINE</span>
                 <span className="text-white">VERSE</span>
               </span>
             </Link>
@@ -75,7 +75,7 @@ function Footer() {
 
                 <button
                     type="button"
-                    className="w-full rounded-lg bg-red-700 px-3 py-2 text-sm text-white transition-all hover:bg-yellow-500 sm:w-auto"
+                    className="w-full rounded-lg bg-red-700 px-3 py-2 text-sm text-neutral-950 transition-all hover:bg-yellow-500 sm:w-auto"
                 >
                     Subscribe
                 </button>

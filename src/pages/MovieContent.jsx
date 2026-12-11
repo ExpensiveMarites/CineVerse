@@ -1,5 +1,5 @@
 import React from "react";
-import CinematicHero from "../components/HomeComponents/CinematicHero";
+import SpotlightStage from "../components/HomeComponents/SpotlightStage";
 import ContinueWatching from "../components/HomeComponents/ContinueWatching";
 import Top10Row from "../components/HomeComponents/Top10Row";
 import GenreTiles from "../components/HomeComponents/GenreTiles";
@@ -8,13 +8,13 @@ import { useMovies } from "../context/MoviesContext";
 
 function LoadError({ error, what }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-950 text-white">
+    <div className="flex min-h-screen items-center justify-center bg-transparent text-white">
       <div className="text-center">
         <h2 className="mt-4 text-2xl font-bold">Couldn't load {what}</h2>
         <p className="mt-2 text-neutral-400">{error}</p>
         <button
           onClick={() => window.location.reload()}
-          className="mt-6 rounded-lg bg-brand-red px-6 py-2 text-white hover:bg-red-700"
+          className="mt-6 rounded-lg bg-brand-red px-6 py-2 text-neutral-950 hover:bg-red-700"
         >
           Try again
         </button>
@@ -33,8 +33,8 @@ function MovieContent() {
   if (error) return <LoadError error={error} what="movies" />;
 
   return (
-    <div className="bg-neutral-950 pb-16">
-      <CinematicHero items={trendingMovies} type="movie" />
+    <div className="bg-transparent pb-16">
+      <SpotlightStage items={trendingMovies} type="movie" label="Now showing" />
       <ContinueWatching />
       <Top10Row items={trendingMovies} type="movie" />
       <PosterRow

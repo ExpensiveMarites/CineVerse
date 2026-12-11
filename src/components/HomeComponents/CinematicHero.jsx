@@ -57,7 +57,7 @@ function CinematicHero({ items = [], type = "movie", label = "Featured" }) {
                 {/* MAIN INFO */}
                 <div key={current.id} className="min-w-0 max-w-2xl flex-1 animate-[fadeUp_.6s_ease]">
                     <div className="mb-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                        <span className="rounded-sm bg-brand-red px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white sm:text-xs">
+                        <span className="rounded-sm bg-brand-red px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-neutral-950 sm:text-xs">
                             {label}
                         </span>
                         <span className="flex items-center gap-1 text-yellow-400">
@@ -80,7 +80,7 @@ function CinematicHero({ items = [], type = "movie", label = "Featured" }) {
                     <div className="mt-6 flex gap-2 sm:gap-3">
                         <button
                             onClick={() => navigate(`/watch/${type}/${current.id}`)}
-                            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-brand-red px-4 py-3 font-semibold text-white transition hover:bg-red-700 sm:flex-none sm:px-7"
+                            className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-brand-red px-4 py-3 font-semibold text-neutral-950 transition hover:bg-red-700 sm:flex-none sm:px-7"
                         >
                             <Play size={18} fill="currentColor" /> Watch now
                         </button>

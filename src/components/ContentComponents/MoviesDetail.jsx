@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { fetchMovieDetails, fetchTVShowDetails, getImageUrl } from "../../services/Api";
 import { useMovies } from "../../context/MoviesContext";
 import FavoriteButton from "../SharedComponents/FavoriteButton";
+import TrailerHero from "./TrailerHero";
+import MoreLikeThis from "./MoreLikeThis";
 
 function MoviesDetail() {
     const navigate = useNavigate();
@@ -13,23 +15,11 @@ function MoviesDetail() {
     const [movie, setMovie] = useState(null);
     const [loading, setIsLoading] = useState(true);
     const [error, setIsError] = useState(null);
-    const [isMuted, setIsMuted] = useState(true);
-
-    const playerRef = useRef(null);
-    const ytPlayerRef = useRef(null);
 
     useEffect(() => {
         setMovie(null);
         setIsLoading(true);
     }, [movieId]);
-
-    const loadYouTubeAPI = () => {
-        if (window.YT && window.YT.Player) return;
-
-        const tag = document.createElement("script");
-        tag.src = "https://www.youtube.com/iframe_api";
-        document.body.appendChild(tag);
-    };
 
     useEffect(() => {
         if (!movieId || !selectedMedia?.type) return;
@@ -66,59 +56,6 @@ function MoviesDetail() {
             cancelled = true;
         };
     }, [movieId, selectedMedia?.type]);
-
-    const trailer = videos && videos.length > 0 ? videos[0] : null;
-
-    useEffect(() => {
-        if (!trailer?.key) return;
-
-        loadYouTubeAPI();
-
-        const initPlayer = () => {
-            ytPlayerRef.current = new window.YT.Player("yt-player", {
-                videoId: trailer.key,
-                playerVars: {
-                    autoplay: 1,
-                    mute: 1,
-                    controls: 0,
-                    rel: 0,
-                    modestbranding: 1,
-                    playsinline: 1,
-                    fs: 0,
-                    iv_load_policy: 3
-                },
-                events: {
-                    onReady: (event) => {
-                        event.target.playVideo();
-                    },
-                    onStateChange: (event) => {
-                        if (event.data === window.YT.PlayerState.ENDED) {
-                            event.target.seekTo(0);
-                            event.target.playVideo();
-                        }
-                    }
-                }
-            });
-        };
-
-        window.onYouTubeIframeAPIReady = initPlayer;
-
-        if (window.YT && window.YT.Player) {
-            initPlayer();
-        }
-    }, [trailer]);
-
-    const toggleSound = () => {
-        if (!ytPlayerRef.current) return;
-
-        if (isMuted) {
-            ytPlayerRef.current.unMute();
-        } else {
-            ytPlayerRef.current.mute();
-        }
-
-        setIsMuted((prev) => !prev);
-    };
 
     if (!movieId) return null;
 
@@ -161,7 +98,7 @@ function MoviesDetail() {
         <div className="fixed inset-0 bg-black z-50 flex items-center justify-center p-6 overflow-hidden">
 
             {/* MODAL WRAPPER */}
-            <div className="relative w-full max-w-6xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 shadow-[0_0_120px_rgba(0,0,0,0.9)] bg-black">
+            <div data-media-modal className="relative w-full max-w-6xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 shadow-[0_0_120px_rgba(0,0,0,0.9)] bg-black">
 
                 {/* CLOSE BUTTON */}
                 <button
@@ -175,60 +112,7 @@ function MoviesDetail() {
                 </button>
 
                 {/* HERO */}
-                <div className="relative h-[45vh] md:h-[55vh] w-full overflow-hidden">
-
-                    {videosLoading ? (
-                        <div className="w-full h-full flex items-center justify-center text-white/60">
-                            Loading trailer...
-                        </div>
-                    ) : trailer ? (
-                        <>
-                            {/* 🎬 YOUTUBE PLAYER */}
-                            <div
-                                id="yt-player"
-                                ref={playerRef}
-                                className="absolute top-1/2 left-1/2 w-[120%] h-[120%] -translate-x-1/2 -translate-y-1/2 scale-100 brightness-110 contrast-110"
-                            />
-
-                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,black_90%)] opacity-60" />
-
-                            <button
-                                onClick={toggleSound}
-                                className="absolute bottom-10 right-6 bg-black/60 backdrop-blur-md text-white px-4 py-2 rounded-full text-sm hover:bg-black/80 border border-white/10"
-                            >
-                                {isMuted ? "Unmute 🔊" : "Mute 🔇"}
-                            </button>
-                        </>
-                    ) : (
-                        <>
-
-                            <div className="relative w-full h-full">
-                                <img
-                                    src={getImageUrl(movie?.backdrop_path, "original")}
-                                    className="w-full h-full object-cover scale-105"
-                                    alt="backdrop"
-                                />
-
-                                {/* fallback to poster if no backdrop */}
-                                {!movie?.backdrop_path && (
-                                    <img
-                                        src={getImageUrl(movie?.poster_path)}
-                                        className="absolute inset-0 w-full h-full object-cover opacity-60"
-                                        alt="poster-fallback"
-                                    />
-                                )}
-
-                                {/* cinematic overlays */}
-                                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
-                                <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
-
-                                {/* subtle animated glow */}
-                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,0,0,0.15),transparent_70%)] animate-pulse" />
-                            </div>
-                        </>
-                    )}
-                </div>
+                <TrailerHero media={movie} videos={videos} videosLoading={videosLoading} />
 
                 {/* CONTENT */}
                 <div className="p-4 sm:p-6 md:p-10 bg-black text-white">
@@ -304,7 +188,7 @@ function MoviesDetail() {
                                         } catch (e) {}
                                         navigate(`/watch/movie/${movie.id}`);
                                     }}
-                                    className="flex-1 bg-brand-red hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                                    className="flex-1 bg-brand-red hover:bg-red-700 text-neutral-950 font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         viewBox="0 0 24 24"
@@ -383,6 +267,7 @@ function MoviesDetail() {
                     </div>
 
                 </div>
+                <MoreLikeThis media={movie} type="movie" />
             </div>
         </div>
     );

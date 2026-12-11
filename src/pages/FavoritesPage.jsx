@@ -45,7 +45,7 @@ function FavoriteCard({ item, onRemove }) {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
                     <span
                         className={`absolute left-1.5 top-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                            item.mediaType === "tv" ? "bg-yellow-400 text-black" : "bg-brand-red text-white"
+                            item.mediaType === "tv" ? "bg-yellow-400 text-black" : "bg-brand-red text-neutral-950"
                         }`}
                     >
                         {item.mediaType === "tv" ? "TV" : "Movie"}
@@ -58,14 +58,14 @@ function FavoriteCard({ item, onRemove }) {
                 onClick={() => onRemove(item)}
                 aria-label={`Remove ${title} from Favorites`}
                 title="Remove from Favorites"
-                className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 text-brand-red transition hover:bg-brand-red hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
+                className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 text-brand-red transition hover:bg-brand-red hover:text-neutral-950 sm:opacity-0 sm:group-hover:opacity-100"
             >
                 <Heart size={16} fill="currentColor" />
             </button>
             <button
                 onClick={() => navigate(`/watch/${item.mediaType}/${item.id}`)}
                 aria-label={`Play ${title}`}
-                className="absolute left-1/2 top-[38%] hidden h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-brand-red text-white opacity-0 transition hover:bg-red-700 group-hover:opacity-100 sm:flex"
+                className="absolute left-1/2 top-[38%] hidden h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full bg-brand-red text-neutral-950 opacity-0 transition hover:bg-red-700 group-hover:opacity-100 sm:flex"
             >
                 <Play size={20} fill="currentColor" />
             </button>
@@ -131,7 +131,7 @@ function FavoritesPage() {
     );
 
     return (
-        <div className="min-h-screen bg-neutral-950 pb-20 pt-24 text-white sm:pt-28">
+        <div className="min-h-screen bg-transparent pb-20 pt-24 text-white sm:pt-28">
             <div className="mx-auto max-w-screen-2xl px-4 sm:px-8">
                 {/* HEADER */}
                 <div className="flex flex-wrap items-end justify-between gap-4">
@@ -192,7 +192,7 @@ function FavoritesPage() {
                                         key={t.id}
                                         onClick={() => setTab(t.id)}
                                         className={`rounded-full px-3 py-1.5 text-sm transition ${
-                                            tab === t.id ? "bg-brand-red text-white" : "text-neutral-300 hover:text-white"
+                                            tab === t.id ? "bg-brand-red text-neutral-950" : "text-neutral-300 hover:text-neutral-950"
                                         }`}
                                     >
                                         {t.label} <span className="opacity-70">{counts[t.id]}</span>

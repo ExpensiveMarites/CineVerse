@@ -160,8 +160,8 @@ function GenrePages() {
                                 onClick={() => navigate(`/genre/${genre.id}`)}
                                 className={`relative flex-shrink-0 lg:w-full px-4 sm:px-5 lg:px-4 py-2.5 sm:py-3 lg:py-3 rounded-full lg:rounded-xl text-xs sm:text-sm lg:text-base font-medium whitespace-nowrap lg:whitespace-normal snap-start flex items-center justify-between transition-all duration-300 ease-out focus-visible:ring-2 focus-visible:ring-red-500
                                     ${isActive
-                                        ? "bg-red-600 text-white shadow-[0_4px_20px_rgba(220,38,38,0.3)] lg:translate-x-2"
-                                        : "bg-white/5 lg:bg-transparent text-neutral-400 hover:text-white hover:bg-white/10"
+                                        ? "bg-red-600 text-neutral-950 shadow-[0_4px_20px_rgba(220,38,38,0.3)] lg:translate-x-2"
+                                        : "bg-white/5 lg:bg-transparent text-neutral-400 hover:text-neutral-950 hover:bg-white/10"
                                     }
                                 `}
                             >
@@ -213,8 +213,8 @@ function GenrePages() {
                             snap-start
                             focus-visible:ring-2 focus-visible:ring-red-500
                             ${isActive
-                                            ? "bg-red-600 text-white shadow-[0_4px_20px_rgba(220,38,38,0.3)] lg:translate-x-2"
-                                            : "bg-white/5 lg:bg-transparent text-neutral-400 hover:text-white hover:bg-white/10"
+                                            ? "bg-red-600 text-neutral-950 shadow-[0_4px_20px_rgba(220,38,38,0.3)] lg:translate-x-2"
+                                            : "bg-white/5 lg:bg-transparent text-neutral-400 hover:text-neutral-950 hover:bg-white/10"
                                         }
                         `}
                                 >
@@ -356,7 +356,7 @@ function GenrePages() {
                                                         </span>
                                                     </div>
 
-                                                    <button tabIndex={-1} className="w-full py-2 sm:py-2.5 rounded-md text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-500 text-white shadow-[0_0_15px_rgba(220,38,38,0.4)] transition-colors duration-200">
+                                                    <button tabIndex={-1} className="w-full py-2 sm:py-2.5 rounded-md text-xs sm:text-sm font-semibold bg-red-600 hover:bg-red-500 text-neutral-950 shadow-[0_0_15px_rgba(220,38,38,0.4)] transition-colors duration-200">
                                                         View Details
                                                     </button>
                                                 </div>

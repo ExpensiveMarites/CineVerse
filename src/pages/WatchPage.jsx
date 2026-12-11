@@ -1,17 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Maximize2, Minimize2, Play, Star } from "lucide-react";
 import {
     EMBED_SERVERS,
     fetchMovieDetails,
-    fetchMovieRecommendations,
     fetchSeasonDetails,
-    fetchTVRecommendations,
     fetchTVShowDetails,
     getImageUrl,
 } from "../services/Api";
 import { useMovies } from "../context/MoviesContext";
 import { recordWatch } from "../hooks/useWatchHistory";
+import FavoriteButton from "../components/SharedComponents/FavoriteButton";
+import MoreLikeThis from "../components/ContentComponents/MoreLikeThis";
 
 const DEFAULT_SERVER_ID = "vidzee";
 const SERVER_STORAGE_KEY = "cineverse:server";
@@ -51,7 +51,6 @@ function WatchPage() {
     const [episode, setEpisode] = useState(1);
     const [serverId, setServerId] = useState(getInitialServerId);
     const [playerExpanded, setPlayerExpanded] = useState(false);
-    const [recommendations, setRecommendations] = useState([]);
     const [seasonEpisodes, setSeasonEpisodes] = useState([]);
 
     // When stepping back into the previous season we want its LAST episode.
@@ -197,26 +196,6 @@ function WatchPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [season, episode, isMovie, detailsId, mediaId]);
 
-    useEffect(() => {
-        if (!mediaId || !mediaType) return;
-
-        let cancelled = false;
-        const loadRecommendations = async () => {
-            try {
-                const data = isMovie
-                    ? await fetchMovieRecommendations(mediaId)
-                    : await fetchTVRecommendations(mediaId);
-                if (!cancelled) setRecommendations(data || []);
-            } catch (err) {
-                console.error(err);
-            }
-        };
-
-        loadRecommendations();
-        return () => {
-            cancelled = true;
-        };
-    }, [mediaId, mediaType, isMovie]);
 
     const selectedServer = EMBED_SERVERS.find((server) => server.id === serverId) || EMBED_SERVERS[0];
     const embedUrl = isMovie
@@ -303,21 +282,21 @@ function WatchPage() {
     };
 
     if (!mediaId || !mediaType) {
-        return <div className="min-h-screen bg-neutral-950 text-white flex items-center justify-center">Invalid content.</div>;
+        return <div className="min-h-screen bg-transparent text-white flex items-center justify-center">Invalid content.</div>;
     }
 
     if (loading) {
-        return <div className="min-h-screen bg-neutral-950 text-white flex items-center justify-center">Loading content...</div>;
+        return <div className="min-h-screen bg-transparent text-white flex items-center justify-center">Loading content...</div>;
     }
 
     if (error || !details) {
         return (
-            <div className="min-h-screen bg-neutral-950 text-white flex items-center justify-center">
+            <div className="min-h-screen bg-transparent text-white flex items-center justify-center">
                 <div className="text-center max-w-lg px-4">
                     <p className="text-lg font-semibold">{error || "Failed to load watch content."}</p>
                     <button
                         onClick={handleBack}
-                        className="mt-6 bg-red-600 hover:bg-red-700 px-5 py-3 rounded-full text-white"
+                        className="mt-6 bg-red-600 hover:bg-red-700 px-5 py-3 rounded-full text-neutral-950"
                     >
                         Go Back
                     </button>
@@ -329,301 +308,229 @@ function WatchPage() {
     const stepButton =
         "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30";
 
-    return (
-        <div className="min-h-screen bg-neutral-950 text-white pb-14">
-            <div className="relative pt-6">
-                <div className="absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-black via-transparent to-transparent pointer-events-none" />
+    const runtime = isMovie
+        ? details?.runtime
+        : currentEpisodeData?.runtime || details?.episode_run_time?.[0];
+    const rating = details?.vote_average ? details.vote_average.toFixed(1) : null;
+    const backdrop = details?.backdrop_path || details?.poster_path;
+    const pill = (active) =>
+        `whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition ${
+            active ? "border-brand-red bg-brand-red font-medium text-neutral-950" : "border-white/10 bg-white/5 text-neutral-300 hover:border-white/30 hover:text-white"
+        }`;
 
-                <div className="relative mx-auto w-full max-w-screen-2xl px-3 pt-16 sm:px-6 sm:pt-20 lg:px-8 xl:px-10">
+    return (
+        <div className="relative min-h-screen overflow-x-hidden bg-transparent pb-14 text-white">
+            {/* Ambient backdrop: blurred still of this title behind the player */}
+            {backdrop && (
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[80vh] overflow-hidden">
+                    <img src={getImageUrl(backdrop, "w1280")} alt="" className="h-full w-full scale-110 object-cover opacity-25 blur-3xl" />
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-[#061316]" />
+                </div>
+            )}
+
+            <div className="relative mx-auto w-full max-w-screen-2xl px-3 pt-20 sm:px-6 sm:pt-24 lg:px-8 xl:px-10">
+                {/* Breadcrumb row */}
+                <div className="mb-4 flex items-center justify-between gap-3">
                     <button
                         onClick={handleBack}
-                        className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-white transition hover:bg-white/15 sm:mb-6"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-3.5 py-1.5 text-sm text-neutral-200 backdrop-blur transition hover:border-white/30 hover:text-white"
                     >
-                        ← Back
+                        <ChevronLeft size={16} /> Back
                     </button>
+                    {!isMovie && (
+                        <p className="truncate text-sm text-neutral-400">
+                            Season {season} · Episode {episode}
+                            {currentEpisodeData?.name && <span className="hidden sm:inline"> · {currentEpisodeData.name}</span>}
+                        </p>
+                    )}
+                </div>
 
-                    <div className={`grid items-start gap-6 md:gap-8 ${isMovie ? "grid-cols-1" : "xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_400px]"}`}>
-                        {/* MAIN CONTENT: player + about/details */}
-                        <div className="min-w-0 space-y-6">
-                            <div className="overflow-hidden rounded-2xl border border-white/10 bg-black/80 shadow-xl sm:rounded-[1.5rem]">
-                                {/* Placeholder keeps the page from jumping while the player is expanded. */}
-                                <div className={playerExpanded ? "aspect-video w-full bg-black" : "hidden"} />
-
-                                {/*
-                                  BUG FIX: this div used to get BOTH "relative" and "fixed".
-                                  Tailwind's "relative" wins, so "Expand player" never filled the
-                                  window and people fell back to the player's own fullscreen,
-                                  which takes over the whole Chrome window/monitor.
-                                */}
-                                <div
-                                    className={`group w-full bg-black ${
-                                        playerExpanded
-                                            ? "fixed inset-0 z-[1000] h-dvh"
-                                            : "relative aspect-video"
+                <div className={`grid items-start gap-6 ${isMovie ? "grid-cols-1" : "xl:grid-cols-[minmax(0,1fr)_380px]"}`}>
+                    {/* LEFT: player + info */}
+                    <div className="min-w-0 space-y-5">
+                        {/* PLAYER */}
+                        <div className="overflow-hidden rounded-2xl border border-white/10 bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-[#E2A93B]/10">
+                            <div className={playerExpanded ? "aspect-video w-full bg-black" : "hidden"} />
+                            <div className={`group w-full bg-black ${playerExpanded ? "fixed inset-0 z-[1000] h-dvh" : "relative aspect-video"}`}>
+                                <iframe
+                                    key={`${mediaType}-${mediaId}-${serverId}-${season}-${episode}`}
+                                    src={embedUrl}
+                                    title="Watch player"
+                                    className="h-full w-full border-0"
+                                    allowFullScreen
+                                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                                    referrerPolicy="origin"
+                                    onLoad={() => {
+                                        if (!playerExpanded) setTimeout(() => window.scrollTo(0, 0), 50);
+                                    }}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setPlayerExpanded((expanded) => !expanded)}
+                                    aria-label={playerExpanded ? "Exit expanded player" : "Expand player to fill the window"}
+                                    title={playerExpanded ? "Exit (Esc)" : "Fill the browser window"}
+                                    aria-pressed={playerExpanded}
+                                    className={`absolute left-1/2 top-2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs text-white backdrop-blur transition hover:bg-black sm:text-sm ${
+                                        playerExpanded ? "opacity-60 hover:opacity-100" : "opacity-80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
                                     }`}
                                 >
-                                    <iframe
-                                        key={`${mediaType}-${mediaId}-${serverId}-${season}-${episode}`}
-                                        src={embedUrl}
-                                        title="Watch player"
-                                        className="h-full w-full border-0"
-                                        allowFullScreen
-                                        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                                        referrerPolicy="origin"
-                                        onLoad={() => {
-                                            // Prevent iframe from stealing focus and scrolling page
-                                            if (!playerExpanded) setTimeout(() => window.scrollTo(0, 0), 50);
-                                        }}
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setPlayerExpanded((expanded) => !expanded)}
-                                        aria-label={playerExpanded ? "Exit expanded player" : "Expand player to fill the window"}
-                                        title={playerExpanded ? "Exit (Esc)" : "Fill the browser window"}
-                                        aria-pressed={playerExpanded}
-                                        className={`absolute left-1/2 top-2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs text-white backdrop-blur transition hover:bg-black sm:text-sm ${
-                                            playerExpanded ? "opacity-60 hover:opacity-100" : "opacity-80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
-                                        }`}
-                                    >
-                                        {playerExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                                        <span>{playerExpanded ? "Exit (Esc)" : "Expand"}</span>
-                                    </button>
-                                </div>
-
-                                <div className="flex flex-col gap-4 p-4 sm:p-6 lg:flex-row lg:items-end lg:justify-between">
-                                    <div className="min-w-0">
-                                        <h1 className="text-xl font-bold leading-tight sm:text-3xl">{title}</h1>
-                                        <p className="mt-2 text-xs text-neutral-400 sm:text-sm">
-                                            {year} • {isMovie ? "Movie" : "TV Series"}
-                                            {!isMovie && ` • S${season} E${episode}`}
-                                            {currentEpisodeData?.name && ` • ${currentEpisodeData.name}`}
-                                        </p>
-                                    </div>
-
-                                    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:w-auto lg:shrink-0">
-                                        <div className="rounded-2xl border border-white/10 bg-white/5 p-3 lg:w-[200px]">
-                                            <p className="text-xs uppercase tracking-[0.2em] text-neutral-400">Server</p>
-                                            <select
-                                                value={serverId}
-                                                onChange={(e) => setServerId(e.target.value)}
-                                                className="mt-2 w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-sm text-white"
-                                            >
-                                                {EMBED_SERVERS.map((server) => (
-                                                    <option key={server.id} value={server.id}>
-                                                        {server.name}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <p className="mt-2 text-[11px] text-neutral-500">Not playing? Try another server.</p>
-                                        </div>
-
-                                        {hasEpisodeControls && (
-                                            <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                                                <p className="text-xs uppercase tracking-[0.2em] text-neutral-400">Episode</p>
-                                                <div className="mt-2 flex items-center justify-between gap-2 lg:justify-start">
-                                                    <button
-                                                        onClick={() => changeEpisode(-1)}
-                                                        disabled={!canGoPrev}
-                                                        aria-label="Previous episode"
-                                                        className={stepButton}
-                                                    >
-                                                        <ChevronLeft size={18} />
-                                                    </button>
-                                                    <span className="min-w-[64px] text-center text-base font-semibold">
-                                                        S{season} · E{episode}
-                                                    </span>
-                                                    <button
-                                                        onClick={() => changeEpisode(1)}
-                                                        disabled={!canGoNext}
-                                                        aria-label="Next episode"
-                                                        className={stepButton}
-                                                    >
-                                                        <ChevronRight size={18} />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-                                <div className="rounded-3xl border border-white/10 bg-black/80 p-4 sm:p-6">
-                                    <h2 className="text-xl font-semibold">About</h2>
-                                    <p className="mt-4 text-sm leading-relaxed text-neutral-300 sm:text-base">
-                                        {currentEpisodeData?.overview || details?.overview || "No description available."}
-                                    </p>
-                                </div>
-
-                                <div className="rounded-3xl border border-white/10 bg-black/80 p-4 sm:p-6">
-                                    <h2 className="text-xl font-semibold">Details</h2>
-                                    <div className="mt-4 space-y-3 text-sm text-neutral-400">
-                                        <p>
-                                            <span className="font-semibold text-white">Genre:</span>{" "}
-                                            {details?.genres?.map((g) => g.name).join(", ") || "N/A"}
-                                        </p>
-                                        <p>
-                                            <span className="font-semibold text-white">Rating:</span>{" "}
-                                            {details?.vote_average ? details.vote_average.toFixed(1) : "N/A"}
-                                        </p>
-                                        {!isMovie && (
-                                            <>
-                                                <p>
-                                                    <span className="font-semibold text-white">Seasons:</span>{" "}
-                                                    {details?.number_of_seasons || "N/A"}
-                                                </p>
-                                                <p>
-                                                    <span className="font-semibold text-white">Episodes:</span>{" "}
-                                                    {details?.number_of_episodes || "N/A"}
-                                                </p>
-                                            </>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* SIDEBAR: season selector + episode guide (TV only).
-                            Below the player on phones/tablets, beside it on wide screens. */}
-                        {!isMovie && (
-                            <div className="flex min-w-0 flex-col gap-6 xl:sticky xl:top-24">
-                                <div className="rounded-3xl border border-white/10 bg-black/80 p-4 sm:p-6">
-                                    <p className="text-xs uppercase tracking-[0.2em] text-neutral-400">Season</p>
-                                    <div className="mt-3 flex items-center gap-2">
-                                        <button
-                                            onClick={() => changeSeason(-1)}
-                                            disabled={!hasPrevSeason}
-                                            aria-label="Previous season"
-                                            className={stepButton}
-                                        >
-                                            <ChevronLeft size={18} />
-                                        </button>
-
-                                        <select
-                                            value={season}
-                                            onChange={(e) => selectSeason(Number(e.target.value))}
-                                            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black px-3 py-2 text-sm text-white"
-                                        >
-                                            {details?.seasons?.filter((s) => s.season_number > 0).map((s) => (
-                                                <option key={s.id || s.season_number} value={s.season_number}>
-                                                    {s.name || `Season ${s.season_number}`}
-                                                </option>
-                                            ))}
-                                        </select>
-
-                                        <button
-                                            onClick={() => changeSeason(1)}
-                                            disabled={!hasNextSeason}
-                                            aria-label="Next season"
-                                            className={stepButton}
-                                        >
-                                            <ChevronRight size={18} />
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div className="flex max-h-[420px] flex-col rounded-3xl border border-white/10 bg-black/80 p-4 sm:p-6 xl:max-h-[calc(100dvh-12rem)]">
-                                    <h2 className="text-xl font-semibold">Episode Guide</h2>
-                                    {seasonEpisodes.length === 0 ? (
-                                        <p className="mt-4 text-sm text-neutral-500">Loading episodes…</p>
-                                    ) : (
-                                        <div ref={episodeListRef} className="scrollbar-hide mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
-                                            {seasonEpisodes.map((ep) => {
-                                                const unaired = isUnaired(ep);
-                                                const active = ep.episode_number === episode;
-                                                return (
-                                                    <button
-                                                        key={ep.id || ep.episode_number}
-                                                        data-active={active || undefined}
-                                                        onClick={() => setEpisode(ep.episode_number)}
-                                                        className={`w-full rounded-2xl border px-4 py-3 text-left transition ${
-                                                            active
-                                                                ? "border-red-600 bg-red-600/10"
-                                                                : "border-white/10 bg-white/5 hover:bg-white/10"
-                                                        } ${unaired ? "opacity-50" : ""}`}
-                                                    >
-                                                        <div className="flex items-center justify-between gap-2">
-                                                            <span className="font-semibold">Ep {ep.episode_number}</span>
-                                                            <span className="text-xs text-neutral-400 sm:text-sm">
-                                                                {unaired
-                                                                    ? ep.air_date
-                                                                        ? `Airs ${ep.air_date}`
-                                                                        : "Not aired yet"
-                                                                    : ep.runtime
-                                                                      ? `${ep.runtime}m`
-                                                                      : "--"}
-                                                            </span>
-                                                        </div>
-                                                        <p className="mt-2 line-clamp-2 text-sm text-neutral-400">
-                                                            {ep.name || ep.overview || "No title"}
-                                                        </p>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* RECOMMENDATIONS */}
-                    {recommendations.length > 0 && (
-                        <section className="mt-10 rounded-3xl border border-white/10 bg-black/80 p-4 sm:p-6">
-                            <div className="flex flex-wrap items-center justify-between gap-4">
-                                <div>
-                                    <h2 className="text-xl font-semibold">Recommendations</h2>
-                                    <p className="text-sm text-neutral-500">More picks based on this {isMovie ? "movie" : "TV show"}.</p>
-                                </div>
-                                <button
-                                    onClick={handleBack}
-                                    className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white hover:bg-white/10"
-                                >
-                                    Browse more
+                                    {playerExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                                    <span>{playerExpanded ? "Exit (Esc)" : "Expand"}</span>
                                 </button>
                             </div>
 
-                            <div className="custom-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
-                                {recommendations.slice(0, 12).map((item) => (
-                                    <button
-                                        key={item.id}
-                                        onClick={() => openMedia(item.id, isMovie ? "movie" : "tv")}
-                                        className="group w-[130px] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/70 text-left transition hover:border-red-600/50 sm:w-[170px] sm:rounded-3xl md:w-[190px]"
-                                    >
-                                        <div className="relative aspect-[2/3] overflow-hidden">
-                                            <img
-                                                src={getImageUrl(item.poster_path, "w342")}
-                                                alt={item.title || item.name}
-                                                loading="lazy"
-                                                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                                            />
-                                        </div>
-
-                                        <div className="p-3 sm:p-4">
-                                            <h3 className="line-clamp-2 text-sm font-semibold text-white sm:text-base">
-                                                {item.title || item.name}
-                                            </h3>
-                                            <p className="mt-1 text-xs text-neutral-500 sm:text-sm">
-                                                {(item.release_date || item.first_air_date || "").split("-")[0] || "Unknown"}
-                                            </p>
-                                        </div>
-                                    </button>
-                                ))}
+                            {/* Control strip under the player */}
+                            <div className="flex flex-col gap-3 border-t border-white/10 bg-[#0A1C1F]/80 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+                                <div className="flex min-w-0 items-center gap-2">
+                                    <span className="shrink-0 text-xs uppercase tracking-[0.2em] text-neutral-500">Server</span>
+                                    <div className="scrollbar-hide flex gap-1.5 overflow-x-auto">
+                                        {EMBED_SERVERS.map((server) => (
+                                            <button key={server.id} onClick={() => setServerId(server.id)} className={pill(server.id === serverId)}>
+                                                {server.name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                                {hasEpisodeControls ? (
+                                    <div className="flex shrink-0 items-center gap-2">
+                                        <button onClick={() => changeEpisode(-1)} disabled={!canGoPrev} className={`${stepButton} w-auto gap-1 px-3 text-sm`}>
+                                            <ChevronLeft size={16} /> Prev
+                                        </button>
+                                        <button
+                                            onClick={() => changeEpisode(1)}
+                                            disabled={!canGoNext}
+                                            className="inline-flex h-10 items-center gap-1 rounded-xl bg-brand-red px-4 text-sm font-semibold text-neutral-950 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-30"
+                                        >
+                                            Next episode <ChevronRight size={16} />
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-neutral-500">Not playing? Try another server.</p>
+                                )}
                             </div>
-                        </section>
+                        </div>
+
+                        {/* INFO */}
+                        <div className="flex gap-4 rounded-2xl border border-white/10 bg-black/40 p-4 backdrop-blur sm:gap-6 sm:p-6">
+                            {details?.poster_path && (
+                                <img
+                                    src={getImageUrl(details.poster_path, "w342")}
+                                    alt={title}
+                                    className="hidden w-32 shrink-0 self-start rounded-xl border border-white/10 object-cover shadow-lg sm:block lg:w-40"
+                                />
+                            )}
+                            <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-3">
+                                    <h1 className="font-display text-2xl font-semibold leading-tight tracking-wide sm:text-4xl">{title}</h1>
+                                    <FavoriteButton item={details} type={isMovie ? "movie" : "tv"} variant="icon" />
+                                </div>
+                                {!isMovie && currentEpisodeData?.name && (
+                                    <p className="mt-1 text-sm text-[#F2C35A]">
+                                        S{season} · E{episode} — {currentEpisodeData.name}
+                                    </p>
+                                )}
+                                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                                    {rating && (
+                                        <span className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1">
+                                            <Star size={13} className="text-yellow-400" fill="currentColor" /> {rating}
+                                        </span>
+                                    )}
+                                    {year && <span className="rounded-full bg-white/5 px-2.5 py-1 text-neutral-300">{year}</span>}
+                                    {runtime ? (
+                                        <span className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-neutral-300">
+                                            <Clock size={13} /> {Math.floor(runtime / 60) ? `${Math.floor(runtime / 60)}h ` : ""}
+                                            {runtime % 60}m
+                                        </span>
+                                    ) : null}
+                                    {!isMovie && details?.number_of_seasons ? (
+                                        <span className="rounded-full bg-white/5 px-2.5 py-1 text-neutral-300">
+                                            {details.number_of_seasons} season{details.number_of_seasons > 1 ? "s" : ""}
+                                        </span>
+                                    ) : null}
+                                    {details?.genres?.slice(0, 3).map((g) => (
+                                        <span key={g.id} className="rounded-full border border-white/10 px-2.5 py-1 text-neutral-300">
+                                            {g.name}
+                                        </span>
+                                    ))}
+                                </div>
+                                <p className="mt-4 text-sm leading-relaxed text-neutral-300 sm:text-base">
+                                    {currentEpisodeData?.overview || details?.overview || "No description available."}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* RIGHT (TV): seasons + episodes with pictures */}
+                    {!isMovie && (
+                        <aside className="flex min-w-0 flex-col rounded-2xl border border-white/10 bg-black/40 backdrop-blur xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)]">
+                            <div className="border-b border-white/10 p-4">
+                                <div className="flex items-center justify-between gap-2">
+                                    <h2 className="font-display text-lg font-semibold tracking-wide">Episodes</h2>
+                                    <span className="text-xs text-neutral-500">{seasonEpisodes.length || ""} episodes</span>
+                                </div>
+                                <div className="scrollbar-hide mt-3 flex gap-1.5 overflow-x-auto">
+                                    {details?.seasons
+                                        ?.filter((s) => s.season_number > 0)
+                                        .map((s) => (
+                                            <button key={s.id || s.season_number} onClick={() => selectSeason(s.season_number)} className={pill(s.season_number === season)}>
+                                                {s.season_number > 0 && /^Season \d+$/.test(s.name || "") ? `S${s.season_number}` : s.name || `S${s.season_number}`}
+                                            </button>
+                                        ))}
+                                </div>
+                            </div>
+
+                            {seasonEpisodes.length === 0 ? (
+                                <p className="p-4 text-sm text-neutral-500">Loading episodes…</p>
+                            ) : (
+                                <div ref={episodeListRef} className="scrollbar-hide max-h-[460px] min-h-0 flex-1 space-y-2 overflow-y-auto p-3 xl:max-h-none">
+                                    {seasonEpisodes.map((ep) => {
+                                        const unaired = isUnaired(ep);
+                                        const active = ep.episode_number === episode;
+                                        return (
+                                            <button
+                                                key={ep.id || ep.episode_number}
+                                                data-active={active || undefined}
+                                                onClick={() => setEpisode(ep.episode_number)}
+                                                className={`flex w-full gap-3 rounded-xl border p-2 text-left transition ${
+                                                    active ? "border-brand-red bg-brand-red/10" : "border-transparent hover:bg-white/5"
+                                                } ${unaired ? "opacity-50" : ""}`}
+                                            >
+                                                <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg bg-white/5">
+                                                    {ep.still_path && (
+                                                        <img src={getImageUrl(ep.still_path, "w300")} alt="" loading="lazy" className="h-full w-full object-cover" />
+                                                    )}
+                                                    {active && (
+                                                        <span className="absolute inset-0 flex items-center justify-center bg-black/50">
+                                                            <Play size={18} className="text-[#F2C35A]" fill="currentColor" />
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="text-xs text-neutral-500">
+                                                        Episode {ep.episode_number}
+                                                        {" · "}
+                                                        {unaired ? (ep.air_date ? `Airs ${ep.air_date}` : "Not aired yet") : ep.runtime ? `${ep.runtime}m` : ""}
+                                                    </p>
+                                                    <p className={`mt-0.5 line-clamp-2 text-sm font-medium ${active ? "text-white" : "text-neutral-200"}`}>
+                                                        {ep.name || "Untitled"}
+                                                    </p>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </aside>
                     )}
                 </div>
-            </div>
 
-            <style>{`
-                .scrollbar-hide {
-                    scrollbar-width: none;
-                    -ms-overflow-style: none;
-                }
-                .scrollbar-hide::-webkit-scrollbar {
-                    display: none;
-                }
-            `}</style>
+                {/* MORE LIKE THIS */}
+                {details && (
+                    <div className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-black/40 backdrop-blur [&>section]:border-t-0">
+                        <MoreLikeThis media={details} type={isMovie ? "movie" : "tv"} />
+                    </div>
+                )}
+            </div>
         </div>
     );
 }

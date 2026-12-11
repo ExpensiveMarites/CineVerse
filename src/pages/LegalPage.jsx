@@ -93,7 +93,7 @@ function Terms() {
 function LegalPage({ type }) {
     const isPrivacy = type === "privacy";
     return (
-        <div className="min-h-screen bg-neutral-950 pb-20 pt-28 text-white">
+        <div className="min-h-screen bg-transparent pb-20 pt-28 text-white">
             <article className="mx-auto max-w-3xl px-4 sm:px-8">
                 <h1 className="text-3xl font-bold sm:text-4xl">{isPrivacy ? "Privacy policy" : "Terms of service"}</h1>
                 <p className="mt-2 text-sm text-neutral-500">Last updated {UPDATED}</p>
