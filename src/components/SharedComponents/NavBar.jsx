@@ -108,8 +108,12 @@ function Navbar() {
                 </div>
               </div>
 
-              <NavLink to="/favorites" className={link}>
-                Watchlist
+              <NavLink to="/favorites" className={(state) => `${link(state)} flex items-center gap-1.5`}>
+                <Heart size={15} />
+                Favorites
+                {favorites.length > 0 && (
+                  <span className="rounded-full bg-brand-red px-1.5 text-[10px] leading-4 text-white">{favorites.length}</span>
+                )}
               </NavLink>
             </div>
           </div>
@@ -131,8 +135,8 @@ function Navbar() {
 
             <button
               onClick={() => navigate("/favorites")}
-              aria-label={`Watchlist (${favorites.length})`}
-              className="relative p-2 text-white transition hover:text-brand-red"
+              aria-label={`Favorites (${favorites.length})`}
+              className="relative p-2 text-white transition hover:text-brand-red md:hidden"
             >
               <Heart size={22} />
               {favorites.length > 0 && (
@@ -174,7 +178,7 @@ function Navbar() {
                   { to: "/", label: "Movies" },
                   { to: "/tv-show", label: "TV shows" },
                   { to: "/genres", label: "Genres" },
-                  { to: "/favorites", label: `Watchlist${favorites.length ? ` (${favorites.length})` : ""}` },
+                  { to: "/favorites", label: `Favorites${favorites.length ? ` (${favorites.length})` : ""}` },
                 ].map((item) => (
                   <NavLink
                     key={item.to}

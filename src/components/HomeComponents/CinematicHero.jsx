@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Info, Play, Plus, Star } from "lucide-react";
+import { Info, Play, Star } from "lucide-react";
+import FavoriteButton from "../SharedComponents/FavoriteButton";
 import { getImageUrl } from "../../services/Api";
 import { useMovies } from "../../context/MoviesContext";
 
@@ -8,7 +9,7 @@ const SLIDE_MS = 8000;
 
 // Big backdrop hero with an "Up next" list beside it (desktop) and dots (phone).
 function CinematicHero({ items = [], type = "movie", label = "Featured" }) {
-    const { loading, addToFavorites, openMedia, genres, tvGenres } = useMovies();
+    const { loading, openMedia, genres, tvGenres } = useMovies();
     const navigate = useNavigate();
     const [index, setIndex] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -89,14 +90,7 @@ function CinematicHero({ items = [], type = "movie", label = "Featured" }) {
                         >
                             <Info size={18} /> More info
                         </button>
-                        <button
-                            onClick={() => addToFavorites(current, type)}
-                            aria-label="Add to watchlist"
-                            title="Add to watchlist"
-                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition hover:border-white hover:bg-white/10"
-                        >
-                            <Plus size={20} />
-                        </button>
+                        <FavoriteButton item={current} type={type} variant="icon" />
                     </div>
                 </div>
 

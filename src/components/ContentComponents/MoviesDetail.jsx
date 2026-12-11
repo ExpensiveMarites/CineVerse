@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fetchMovieDetails, fetchTVShowDetails, getImageUrl } from "../../services/Api";
 import { useMovies } from "../../context/MoviesContext";
+import FavoriteButton from "../SharedComponents/FavoriteButton";
 
 function MoviesDetail() {
     const navigate = useNavigate();
@@ -315,23 +316,8 @@ function MoviesDetail() {
                                     Watch Now
                                 </button>
 
-                                {/* WATCHLIST */}
-                                <button
-                                    onClick={() => addToFavorites(movie, selectedMedia.type)}
-                                    className="flex-1 bg-neutral-800 hover:bg-neutral-700 text-white font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-all"
-                                >
-                                    <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        strokeWidth={2}
-                                        stroke="currentColor"
-                                        className="w-5 h-5"
-                                    >
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                                    </svg>
-                                    Add to Watch List
-                                </button>
+                                {/* FAVORITES */}
+                                <FavoriteButton item={movie} type={selectedMedia.type} />
 
                             </div>
 

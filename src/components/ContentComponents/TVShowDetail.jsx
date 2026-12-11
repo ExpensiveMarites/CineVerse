@@ -7,6 +7,7 @@ import {
 } from "../../services/Api";
 
 import { useMovies } from "../../context/MoviesContext";
+import FavoriteButton from "../SharedComponents/FavoriteButton";
 
 function TVShowDetail() {
     const navigate = useNavigate();
@@ -367,12 +368,7 @@ function TVShowDetail() {
                                     Watch Now
                                 </button>
 
-                                <button
-                                    onClick={() => addToFavorites(tv, selectedMedia.type)}
-                                    className="flex-1 bg-neutral-800 hover:bg-neutral-700 text-white font-semibold py-3 px-6 rounded-lg"
-                                >
-                                    Add to Watch List
-                                </button>
+                                <FavoriteButton item={tv} type={selectedMedia.type} />
 
                             </div>
 
