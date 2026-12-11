@@ -415,3 +415,60 @@ export const fetchTVByGenre = async (genreId, page = 1) => {
         return [];
     }
 };
+
+
+// SEARCH (movies + TV in one request, people filtered out)
+export const fetchSearchMulti = async (query, page = 1) => {
+    try {
+        const encodedQuery = encodeURIComponent(query.trim());
+        const response = await fetch(
+            `${BASE_URL}/search/multi?api_key=${API_KEY}&language=en-US&query=${encodedQuery}&page=${page}&include_adult=false`
+        );
+        const data = await response.json();
+        return (data.results || []).filter(
+            (item) => item.media_type === "movie" || item.media_type === "tv"
+        );
+    } catch (error) {
+        console.error("Error searching", error);
+        return [];
+    }
+};
+
+// DISCOVER with server-side sort and filters (used by the genre pages)
+// sort: "popular" | "top" | "newest"; year: number | ""; minRating: number | 0
+export const fetchDiscover = async (type, { genreId, page = 1, sort = "popular", year = "", minRating = 0 } = {}) => {
+    const isMovie = type === "movie";
+    const params = new URLSearchParams({
+        api_key: API_KEY,
+        language: "en-US",
+        page: String(page),
+        include_adult: "false",
+    });
+    if (genreId) params.set("with_genres", String(genreId));
+
+    if (sort === "top") {
+        params.set("sort_by", "vote_average.desc");
+        params.set("vote_count.gte", "300");
+    } else if (sort === "newest") {
+        params.set("sort_by", isMovie ? "primary_release_date.desc" : "first_air_date.desc");
+        params.set("vote_count.gte", "20");
+        params.set(isMovie ? "primary_release_date.lte" : "first_air_date.lte", new Date().toISOString().slice(0, 10));
+    } else {
+        params.set("sort_by", "popularity.desc");
+    }
+
+    if (year) params.set(isMovie ? "primary_release_year" : "first_air_date_year", String(year));
+    if (minRating) {
+        params.set("vote_average.gte", String(minRating));
+        if (!params.has("vote_count.gte")) params.set("vote_count.gte", "50");
+    }
+
+    try {
+        const response = await fetch(`${BASE_URL}/discover/${isMovie ? "movie" : "tv"}?${params}`);
+        const data = await response.json();
+        return { results: data.results || [], totalPages: data.total_pages || 1, totalResults: data.total_results || 0 };
+    } catch (error) {
+        console.error("Error discovering titles", error);
+        return { results: [], totalPages: 1, totalResults: 0 };
+    }
+};

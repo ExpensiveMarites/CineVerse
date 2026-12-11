@@ -11,6 +11,7 @@ import {
     getImageUrl,
 } from "../services/Api";
 import { useMovies } from "../context/MoviesContext";
+import { recordWatch } from "../hooks/useWatchHistory";
 
 const DEFAULT_SERVER_ID = "vidzee";
 const SERVER_STORAGE_KEY = "cineverse:server";
@@ -269,6 +270,23 @@ function WatchPage() {
     }, [episode, seasonEpisodes]);
 
     const currentEpisodeData = seasonEpisodes[episodeIndex];
+
+    // Save to "Continue watching" once the right title/episode is on screen.
+    const episodeName = currentEpisodeData?.name || "";
+    useEffect(() => {
+        if (!details || details.id !== mediaId) return;
+        if (!isMovie && (!seasonEpisodes.length || episodeIndex === -1)) return;
+        recordWatch({
+            id: mediaId,
+            type: isMovie ? "movie" : "tv",
+            title: details.title || details.name,
+            poster_path: details.poster_path,
+            backdrop_path: details.backdrop_path,
+            season: isMovie ? null : season,
+            episode: isMovie ? null : episode,
+            episodeName,
+        });
+    }, [details, mediaId, isMovie, season, episode, episodeName, seasonEpisodes.length, episodeIndex]);
     const hasEpisodeControls = !isMovie && seasonEpisodes.length > 0;
 
     const title = isMovie ? details?.title : details?.name;

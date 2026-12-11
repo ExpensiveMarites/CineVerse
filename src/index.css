@@ -29,3 +29,20 @@ html {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroProgress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.top10-number {
+  font-weight: 900;
+  line-height: 0.8;
+  color: #0B0B0F;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.55);
+  letter-spacing: -0.06em;
+}
