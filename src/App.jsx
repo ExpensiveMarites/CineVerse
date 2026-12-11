@@ -11,12 +11,16 @@ import MovieDetailsRoot from "./components/SharedComponents/MovieDetailsRoot";
 import TVShowContent from "./pages/TVShowContent";
 import MediaGenrePage from "./pages/MediaGenrePage";
 import WatchPage from "./pages/WatchPage";
+import SignInModal from "./components/SharedComponents/SignInModal";
+import CloudSync from "./components/SharedComponents/CloudSync";
 import GenresPage from "./pages/GenresPage";
 
 function App() {
   return (
     <div className="min-h-screen">
       <NavBar />
+      <SignInModal />
+      <CloudSync />
       <ScrollToHash /> <ScrollToTop />
 
       <main>

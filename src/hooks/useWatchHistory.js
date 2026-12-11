@@ -67,3 +67,8 @@ export function useWatchHistory(type) {
     const items = useSyncExternalStore(subscribe, read, () => EMPTY);
     return type ? items.filter((item) => item.type === type) : items;
 }
+
+// Used by cloud sync.
+export const getHistory = () => read();
+export const replaceHistory = (items) => write(items.slice(0, MAX_ITEMS));
+export const subscribeHistory = (listener) => subscribe(listener);

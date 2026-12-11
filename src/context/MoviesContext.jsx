@@ -277,6 +277,7 @@ export const MoviesProvider = ({ children }) => {
                 favorites,
                 addToFavorites,
                 removeFromFavorites,
+                replaceFavorites: setFavorites,
 
             }}
         >

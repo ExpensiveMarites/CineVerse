@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useMovies } from "../../context/MoviesContext";
 import SearchOverlay from "./SearchOverlay";
+import AccountButton, { Avatar } from "./AccountButton";
+import { useAuth } from "../../context/AuthContext";
 
 const isTyping = (el) =>
   el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
 
 function Navbar() {
   const { genres, tvGenres, favorites } = useMovies();
+  const auth = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -146,12 +149,9 @@ function Navbar() {
               )}
             </button>
 
-            <div className="hidden h-9 w-9 overflow-hidden rounded-full border border-white/20 sm:block">
-              <img
-                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100"
-                alt="Profile"
-                className="h-full w-full object-cover"
-              />
+            {/* Account: in the bar from tablets up, inside the menu on phones */}
+            <div className="hidden sm:block">
+              <AccountButton />
             </div>
 
             <button
@@ -191,6 +191,33 @@ function Navbar() {
                     {item.label}
                   </NavLink>
                 ))}
+
+                {auth.enabled && auth.ready && (
+                  <div className="mt-2 border-t border-white/10 pt-3 sm:hidden">
+                    {auth.user ? (
+                      <div className="flex items-center gap-3 px-3">
+                        <Avatar profile={auth.profile} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-white">{auth.profile.name}</p>
+                          <p className="truncate text-xs text-neutral-400">{auth.profile.email}</p>
+                        </div>
+                        <button onClick={auth.signOut} className="rounded-lg border border-white/15 px-3 py-2 text-sm text-neutral-200">
+                          Sign out
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setShowMobileMenu(false);
+                          auth.openSignIn();
+                        }}
+                        className="w-full rounded-lg bg-brand-red px-3 py-3 text-base font-semibold text-white"
+                      >
+                        Sign in
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
