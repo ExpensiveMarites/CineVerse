@@ -1,5 +1,6 @@
-const API_KEY = "41f5760a47d628244e79423b6ce18616";
-const BASE_URL = "https://api.themoviedb.org/3";
+// The TMDB key never reaches the browser. Requests go to /api/tmdb, which
+// adds the key on the server (api/tmdb.js on Vercel, vite.config.js locally).
+const BASE_URL = "/api/tmdb";
 
 // Each server builds its own URL, because providers don't all use the same
 // format for TV episodes. Checked 2026-12: VidSrc (vsembed.ru) showed
@@ -36,7 +37,7 @@ export const EMBED_SERVERS = [
 export const fetchTrendingMovies = async () => {
     try {
         const response = await fetch(
-            `${BASE_URL}/trending/movie/week?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/trending/movie/week?language=en-US`
         );
 
         const data = await response.json();
@@ -51,7 +52,7 @@ export const fetchTrendingMovies = async () => {
 export const fetchPopularMovies = async () => {
     try {
         const response = await fetch(
-            `${BASE_URL}/movie/popular?api_key=${API_KEY}&language=en-US&page=1`
+            `${BASE_URL}/movie/popular?language=en-US&page=1`
         );
 
         const data = await response.json();
@@ -66,7 +67,7 @@ export const fetchPopularMovies = async () => {
 export const fetchTopRatedMovies = async () => {
     try {
         const response = await fetch(
-            `${BASE_URL}/movie/top_rated?api_key=${API_KEY}&language=en-US&page=1`
+            `${BASE_URL}/movie/top_rated?language=en-US&page=1`
         );
 
         const data = await response.json();
@@ -81,7 +82,7 @@ export const fetchTopRatedMovies = async () => {
 // export const fetchMoviesByGenre = async (genreId) => {
 //     try {
 //         const response = await fetch(
-//             `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=en-US&with_genres=${genreId}&page=1`
+//             `${BASE_URL}/discover/movie?language=en-US&with_genres=${genreId}&page=1`
 //         );
 
 //         const data = await response.json();
@@ -95,7 +96,7 @@ export const fetchTopRatedMovies = async () => {
 export const fetchMoviesByGenre = async (genreId, page = 1) => {
     try {
         const response = await fetch(
-            `${BASE_URL}/discover/movie?api_key=${API_KEY}&language=en-US&with_genres=${genreId}&page=${page}`
+            `${BASE_URL}/discover/movie?language=en-US&with_genres=${genreId}&page=${page}`
         );
 
         const data = await response.json();
@@ -111,7 +112,7 @@ export const fetchMoviesByGenre = async (genreId, page = 1) => {
 export const fetchGenres = async () => {
     try {
         const response = await fetch(
-            `${BASE_URL}/genre/movie/list?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/genre/movie/list?language=en-US`
         );
 
         const data = await response.json();
@@ -126,7 +127,7 @@ export const fetchGenres = async () => {
 export const fetchMovieDetails = async (movieId) => {
     try {
         const response = await fetch(
-            `${BASE_URL}/movie/${movieId}?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/movie/${movieId}?language=en-US`
         );
 
         const data = await response.json();
@@ -142,7 +143,7 @@ export const fetchSearchMovies = async (query) => {
     try {
         const encodedQuery = encodeURIComponent(query.trim());
         const response = await fetch(
-            `${BASE_URL}/search/movie?api_key=${API_KEY}&language=en-US&query=${encodedQuery}&page=1&include_adult=false`
+            `${BASE_URL}/search/movie?language=en-US&query=${encodedQuery}&page=1&include_adult=false`
         );
 
         const data = await response.json();
@@ -164,7 +165,7 @@ export const getImageUrl = (path, size = "original") => {
 export const fetchMovieVideos = async (movieId) => {
     try {
         const response = await fetch(
-            `${BASE_URL}/movie/${movieId}/videos?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/movie/${movieId}/videos?language=en-US`
         );
 
         const data = await response.json();
@@ -219,7 +220,7 @@ export const getVidSrcTVUrl = (tvId, season, episode) => {
 export const fetchTrendingTVShows = async () => {
     try {
         const response = await fetch(
-            `${BASE_URL}/trending/tv/week?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/trending/tv/week?language=en-US`
         );
 
         const data = await response.json();
@@ -233,7 +234,7 @@ export const fetchTrendingTVShows = async () => {
 export const fetchPopularTVShows = async () => {
     try {
         const response = await fetch(
-            `${BASE_URL}/tv/popular?api_key=${API_KEY}&language=en-US&page=1`
+            `${BASE_URL}/tv/popular?language=en-US&page=1`
         );
 
         const data = await response.json();
@@ -247,7 +248,7 @@ export const fetchPopularTVShows = async () => {
 export const fetchTopRatedTVShows = async () => {
     try {
         const response = await fetch(
-            `${BASE_URL}/tv/top_rated?api_key=${API_KEY}&language=en-US&page=1`
+            `${BASE_URL}/tv/top_rated?language=en-US&page=1`
         );
 
         const data = await response.json();
@@ -261,7 +262,7 @@ export const fetchTopRatedTVShows = async () => {
 export const fetchTVShowDetails = async (tvId) => {
     try {
         const response = await fetch(
-            `${BASE_URL}/tv/${tvId}?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/tv/${tvId}?language=en-US`
         );
 
         const data = await response.json();
@@ -276,7 +277,7 @@ export const fetchSearchTVShows = async (query) => {
     try {
         const encodedQuery = encodeURIComponent(query.trim());
         const response = await fetch(
-            `${BASE_URL}/search/tv?api_key=${API_KEY}&language=en-US&query=${encodedQuery}&page=1&include_adult=false`
+            `${BASE_URL}/search/tv?language=en-US&query=${encodedQuery}&page=1&include_adult=false`
         );
 
         const data = await response.json();
@@ -290,7 +291,7 @@ export const fetchSearchTVShows = async (query) => {
 export const fetchTVShowVideos = async (tvId) => {
     try {
         const response = await fetch(
-            `${BASE_URL}/tv/${tvId}/videos?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/tv/${tvId}/videos?language=en-US`
         );
 
         const data = await response.json();
@@ -309,7 +310,7 @@ export const fetchTVShowVideos = async (tvId) => {
 export const fetchMovieRecommendations = async (movieId) => {
     try {
         const response = await fetch(
-            `${BASE_URL}/movie/${movieId}/recommendations?api_key=${API_KEY}&language=en-US&page=1`
+            `${BASE_URL}/movie/${movieId}/recommendations?language=en-US&page=1`
         );
 
         const data = await response.json();
@@ -323,7 +324,7 @@ export const fetchMovieRecommendations = async (movieId) => {
 export const fetchTVRecommendations = async (tvId) => {
     try {
         const response = await fetch(
-            `${BASE_URL}/tv/${tvId}/recommendations?api_key=${API_KEY}&language=en-US&page=1`
+            `${BASE_URL}/tv/${tvId}/recommendations?language=en-US&page=1`
         );
 
         const data = await response.json();
@@ -364,7 +365,7 @@ export const getEmbedUrls = ({ id, type, season, episode }) => {
 export const fetchTVSeasons = async (tvId) => {
     try {
         const res = await fetch(
-            `${BASE_URL}/tv/${tvId}?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/tv/${tvId}?language=en-US`
         );
 
         const data = await res.json();
@@ -378,7 +379,7 @@ export const fetchTVSeasons = async (tvId) => {
 export const fetchSeasonDetails = async (tvId, seasonNumber) => {
     try {
         const res = await fetch(
-            `${BASE_URL}/tv/${tvId}/season/${seasonNumber}?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/tv/${tvId}/season/${seasonNumber}?language=en-US`
         );
 
         const data = await res.json();
@@ -392,7 +393,7 @@ export const fetchSeasonDetails = async (tvId, seasonNumber) => {
 export const fetchTVGenres = async () => {
     try {
         const res = await fetch(
-            `${BASE_URL}/genre/tv/list?api_key=${API_KEY}&language=en-US`
+            `${BASE_URL}/genre/tv/list?language=en-US`
         );
         const data = await res.json();
         return data.genres;
@@ -405,7 +406,7 @@ export const fetchTVGenres = async () => {
 export const fetchTVByGenre = async (genreId, page = 1) => {
     try {
         const res = await fetch(
-            `${BASE_URL}/discover/tv?api_key=${API_KEY}&language=en-US&with_genres=${genreId}&page=${page}`
+            `${BASE_URL}/discover/tv?language=en-US&with_genres=${genreId}&page=${page}`
         );
 
         const data = await res.json();
@@ -422,7 +423,7 @@ export const fetchSearchMulti = async (query, page = 1) => {
     try {
         const encodedQuery = encodeURIComponent(query.trim());
         const response = await fetch(
-            `${BASE_URL}/search/multi?api_key=${API_KEY}&language=en-US&query=${encodedQuery}&page=${page}&include_adult=false`
+            `${BASE_URL}/search/multi?language=en-US&query=${encodedQuery}&page=${page}&include_adult=false`
         );
         const data = await response.json();
         return (data.results || []).filter(
@@ -439,7 +440,6 @@ export const fetchSearchMulti = async (query, page = 1) => {
 export const fetchDiscover = async (type, { genreId, page = 1, sort = "popular", year = "", minRating = 0 } = {}) => {
     const isMovie = type === "movie";
     const params = new URLSearchParams({
-        api_key: API_KEY,
         language: "en-US",
         page: String(page),
         include_adult: "false",

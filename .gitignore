@@ -23,5 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local env files
+# Secrets: never commit env files (the example has no real values)
 .env
+.env.*
+!.env.example
+.vercel
