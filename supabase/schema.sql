@@ -47,3 +47,10 @@ create policy "Own history" on public.watch_history
     for all to authenticated
     using ((select auth.uid()) = user_id)
     with check ((select auth.uid()) = user_id);
+
+-- Let signed-in users use these tables (the policies above still limit them
+-- to their own rows). Visitors who aren't signed in get no access at all.
+grant select, insert, update, delete on public.favorites to authenticated;
+grant select, insert, update, delete on public.watch_history to authenticated;
+revoke all on public.favorites from anon;
+revoke all on public.watch_history from anon;
