@@ -56,13 +56,13 @@ function Navbar() {
       >
         <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-8">
           {/* LEFT */}
-          <div className="flex min-w-0 items-center gap-6 lg:gap-10">
-            <Link to="/" className="whitespace-nowrap text-2xl font-black tracking-tighter md:text-3xl">
+          <div className="flex min-w-0 items-center gap-5 lg:gap-10">
+            <Link to="/" className="whitespace-nowrap text-2xl font-black tracking-tighter lg:text-3xl">
               <span className="text-brand-red">CINE</span>
               <span className="text-white">VERSE</span>
             </Link>
 
-            <div className="hidden items-center gap-5 text-sm font-medium md:flex lg:gap-7">
+            <div className="hidden items-center gap-4 whitespace-nowrap text-sm font-medium md:flex lg:gap-7">
               <NavLink to="/" end className={() => link({ isActive: isMoviesHome })}>
                 Movies
               </NavLink>
@@ -123,16 +123,16 @@ function Navbar() {
 
           {/* RIGHT */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Search bar on tablet/desktop, icon on phones */}
+            {/* Search bar on laptops and up, icon on tablets and phones */}
             <button
               onClick={() => setShowSearch(true)}
-              className="hidden w-56 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-left text-sm text-neutral-400 transition hover:border-white/30 hover:bg-white/10 md:flex lg:w-72"
+              className="hidden w-60 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-left text-sm text-neutral-400 transition hover:border-white/30 hover:bg-white/10 lg:flex xl:w-72"
             >
               <Search size={16} />
               <span className="flex-1 truncate">Search movies and TV</span>
               <kbd className="rounded border border-white/15 px-1.5 text-[11px] text-neutral-500">/</kbd>
             </button>
-            <button onClick={() => setShowSearch(true)} aria-label="Search" className="p-2 text-white hover:text-brand-red md:hidden">
+            <button onClick={() => setShowSearch(true)} aria-label="Search" className="p-2 text-white hover:text-brand-red lg:hidden">
               <Search size={22} />
             </button>
 
