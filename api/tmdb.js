@@ -17,7 +17,10 @@ export default async function handler(req, res) {
     if (!key) return res.status(500).json({ error: "TMDB_API_KEY is not set" });
 
     const url = new URL(req.url, "http://localhost");
-    const path = url.pathname.replace(/^\/api\/tmdb/, "");
+    // vercel.json rewrites /api/tmdb/<path> to /api/tmdb?__path=<path>
+    const rewritten = url.searchParams.get("__path");
+    url.searchParams.delete("__path");
+    const path = rewritten != null ? `/${rewritten.replace(/^\/+/, "")}` : url.pathname.replace(/^\/api\/tmdb/, "");
     if (!ALLOWED.test(path)) return res.status(404).json({ error: "Not found" });
 
     url.searchParams.delete("api_key");
