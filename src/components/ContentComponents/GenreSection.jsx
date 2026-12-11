@@ -143,7 +143,7 @@ function GenreSection() {
               <button
                 key={gen.id}
                 onClick={() => setSelectedGenre(gen)}
-                className={`snap-start px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 border border-white/10 ${selectedGenre?.id === gen.id ? "bg-red-600 text-white shadow-[0_0_18px_rgba(255,0,0,0.28)]" : "bg-neutral-900/60 hover:bg-neutral-800"}`}
+                className={`snap-start px-3 py-1.5 rounded-full text-xs whitespace-nowrap transition-all duration-200 border border-white/10 ${selectedGenre?.id === gen.id ? "bg-red-600 text-neutral-950 shadow-[0_0_18px_rgba(255,0,0,0.28)]" : "bg-neutral-900/60 hover:bg-neutral-800"}`}
               >
                 {gen.name}
               </button>
@@ -198,7 +198,7 @@ function GenreSection() {
                         transition-all duration-500
                         flex flex-col justify-end p-3
                       ">
-                        <button className="mt-2 w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded-md text-xs shadow-[0_0_12px_rgba(255,0,0,0.22)] transition-all duration-200">
+                        <button className="mt-2 w-full bg-red-600 hover:bg-red-700 text-neutral-950 py-2 rounded-md text-xs shadow-[0_0_12px_rgba(255,0,0,0.22)] transition-all duration-200">
                           View Details
                         </button>
                       </div>

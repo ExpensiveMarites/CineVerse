@@ -5,17 +5,67 @@ html {
 }
 
 @theme {
-  --color-brand-red: #E50914;
+  /* Theme: luxury warm gold on dark blue-teal (from the reference image).
+     The old red names are kept so every component picks up the new colors. */
+  --color-brand-red: #E2A93B;          /* warm gold (solid) */
   --color-brand-indigo: #6366F1;
-  --color-bg-main: #0B0B0F;
-  --color-bg-surface: #141414;
+  --color-bg-main: #061316;
+  --color-bg-surface: #0B1F22;
+
+  /* serif display font for titles, like the reference */
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  /* clean, light body font that pairs with the serif titles */
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+
+  /* "red" scale is now the gold scale (buttons, accents, hovers) */
+  --color-red-400: #FFD97A;
+  --color-red-500: #F0BE52;
+  --color-red-600: #E2A93B;
+  --color-red-700: #C08A24;
+  --color-red-800: #8A5C0E;
+
+  /* neutrals tinted toward deep blue-teal */
+  --color-neutral-200: #DCE6E7;
+  --color-neutral-300: #BBC9CB;
+  --color-neutral-400: #8FA3A6;
+  --color-neutral-500: #5E7578;
+  --color-neutral-600: #36504F;
+  --color-neutral-700: #1B3538;
+  --color-neutral-800: #0F2629;
+  --color-neutral-900: #0A1C1F;
+  --color-neutral-950: #061316;
+}
+
+/* Glowing warm gold: dark amber edges with a bright shine in the middle. */
+.bg-brand-red,
+.bg-red-600 {
+  background-image: linear-gradient(115deg, #8A5C0E 0%, #C98F22 25%, #F2C35A 45%, #FFE39A 50%, #E9B444 58%, #B57E18 80%, #7A500B 100%);
+}
+.hover\:bg-red-700:hover {
+  background-image: linear-gradient(115deg, #7A500B 0%, #B57E18 35%, #F7D27A 50%, #B57E18 65%, #6A4509 100%);
+}
+
+/* Gold text with the same shine and a soft glow */
+.gold-text {
+  background-image: linear-gradient(115deg, #B57E18 0%, #F2C35A 38%, #FFE7A8 50%, #E2A93B 62%, #A8730F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(242, 195, 90, 0.25));
+}
+
+/* Page background: dark teal centre with a deep vignette, like the reference */
+body {
+  background-color: #040C0E;
+  background-image: radial-gradient(ellipse 85% 70% at 50% 35%, #12302F 0%, #0B2022 35%, #061215 70%, #03090B 100%);
+  background-attachment: fixed;
 }
 
 .glass {
-  background: rgba(10, 10, 15, 0.75);
+  background: rgba(5, 16, 18, 0.82);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(226, 169, 59, 0.22);
 }
 
 
@@ -28,4 +78,21 @@ html {
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroProgress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.top10-number {
+  font-weight: 900;
+  line-height: 0.8;
+  color: #0B0B0F;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.55);
+  letter-spacing: -0.06em;
 }

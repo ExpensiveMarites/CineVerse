@@ -67,7 +67,7 @@ function TVHeroSection() {
                     {/* TOP META */}
                     <div className="flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-3">
 
-                        <span className="bg-brand-red text-white text-[10px] sm:text-xs px-2 py-1 rounded-sm">
+                        <span className="bg-brand-red text-neutral-950 text-[10px] sm:text-xs px-2 py-1 rounded-sm">
                             FEATURED TV
                         </span>
 
@@ -121,7 +121,7 @@ function TVHeroSection() {
                             onClick={() => {
                                 navigate(`/watch/tv/${currentShow?.id}`);
                             }}
-                            className="w-full sm:w-auto bg-brand-red hover:bg-red-700 text-white font-semibold py-2.5 sm:py-3 px-5 sm:px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
+                            className="w-full sm:w-auto bg-brand-red hover:bg-red-700 text-neutral-950 font-semibold py-2.5 sm:py-3 px-5 sm:px-6 rounded-lg flex items-center justify-center gap-2 transition-all">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 viewBox="0 0 24 24"

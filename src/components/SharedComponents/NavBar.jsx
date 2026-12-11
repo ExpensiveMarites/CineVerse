@@ -1,383 +1,231 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Search, X, Menu, Heart } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { fetchSearchMovies, fetchSearchTVShows, getImageUrl, fetchGenres } from "../../services/Api";
+import { ChevronDown, Heart, Menu, Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useMovies } from "../../context/MoviesContext";
-import { Link, useNavigate } from "react-router-dom";
+import SearchOverlay from "./SearchOverlay";
+import AccountButton, { Avatar } from "./AccountButton";
+import { useAuth } from "../../context/AuthContext";
+
+const isTyping = (el) =>
+  el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
 
 function Navbar() {
-  const { genres, tvGenres, openMedia, favorites } = useMovies();
+  const { genres, tvGenres, favorites } = useMovies();
+  const auth = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [showSearchModal, setShowSearchModal] = useState(false);
-
-  const searchContainerRef = useRef(null);
-
+  const [showSearch, setShowSearch] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
-
-  // scroll effect
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-
+  // Close menus when the page changes.
   useEffect(() => {
-    const query = searchQuery.trim();
+    setShowMobileMenu(false);
+  }, [location.pathname, location.search]);
 
-    if (!query) {
-      setSearchResults([]);
-      return;
-    }
-
-    let cancelled = false;
-
-    const delay = setTimeout(async () => {
-      setIsSearching(true);
-
-      try {
-        const [movies, tv] = await Promise.all([
-          fetchSearchMovies(query),
-          fetchSearchTVShows(query)
-        ]);
-
-        const combined = [
-          ...(movies || []).map(m => ({ ...m, mediaType: "movie" })),
-          ...(tv || []).map(t => ({ ...t, mediaType: "tv" }))
-        ];
-
-        if (!cancelled) {
-          setSearchResults(combined);
-        }
-      } catch (err) {
-        console.error(err);
-        if (!cancelled) {
-          setSearchResults([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsSearching(false);
-        }
-      }
-    }, 500);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(delay);
-    };
-  }, [searchQuery]);
-
+  // "/" or Ctrl+K / Cmd+K opens search from anywhere.
   useEffect(() => {
-    const handleEsc = (e) => {
-      if (e.key === "Escape") {
-        setShowSearchModal(false);
+    const onKey = (e) => {
+      if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !isTyping(document.activeElement))) {
+        e.preventDefault();
+        setShowSearch(true);
       }
     };
-
-    if (showSearchModal) {
-      window.addEventListener("keydown", handleEsc);
-    }
-
-    return () => {
-      window.removeEventListener("keydown", handleEsc);
-    };
-  }, [showSearchModal]);
-
-
-
-  const [isTablet, setIsTablet] = useState(false);
-  const [showGenreDropdown, setShowGenreDropdown] = useState(false);
-
-  useEffect(() => {
-    const checkDevice = () => {
-      setIsTablet(window.innerWidth >= 768 && window.innerWidth < 1024);
-    };
-
-    checkDevice();
-    window.addEventListener("resize", checkDevice);
-
-    return () => window.removeEventListener("resize", checkDevice);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const isMoviesHome = location.pathname === "/";
+  const link = ({ isActive }) =>
+    `relative py-1 transition hover:text-white ${isActive ? "text-white after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-brand-red" : "text-neutral-300"}`;
+
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className={`fixed top-0 w-full z-50 transition-all duration-500 ${isScrolled ? "glass py-5" : "bg-transparent py-5"
-        }`}
-    >
-      <div className="container mx-auto px-4 md:px-6 flex items-center justify-between gap-4">
-
-        {/* LEFT */}
-        <div className="flex items-center gap-4 md:gap-6 lg:gap-10">
-          <Link to="/" className="text-2xl md:text-3xl font-black tracking-tighter cursor-pointer whitespace-nowrap">
-            <span className="text-brand-red">CINE</span>
-            <span className="text-white">VERSE</span>
-          </Link>
-
-          <div className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium text-white">
-
-
-            <Link to="/" className="hover:text-brand-red transition">
-              Home
+    <>
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        className={`fixed top-0 z-50 w-full transition-all duration-500 ${isScrolled || showMobileMenu ? "glass py-3" : "bg-gradient-to-b from-black/80 to-transparent py-4 sm:py-5"}`}
+      >
+        <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-8">
+          {/* LEFT */}
+          <div className="flex min-w-0 items-center gap-5 lg:gap-10">
+            <Link to="/" className="whitespace-nowrap text-2xl font-display font-bold tracking-wide lg:text-3xl">
+              <span className="gold-text">CINE</span>
+              <span className="text-white">VERSE</span>
             </Link>
 
-            <Link to="/" className="hover:text-brand-red transition">
-              Movie
-            </Link>
+            <div className="hidden items-center gap-4 whitespace-nowrap text-sm font-medium md:flex lg:gap-7">
+              <NavLink to="/" end className={() => link({ isActive: isMoviesHome })}>
+                Movies
+              </NavLink>
+              <NavLink to="/tv-show" className={link}>
+                TV shows
+              </NavLink>
 
-            <Link to="/tv-show" className="hover:text-brand-red transition">
-              TV Shows
-            </Link>
-
-            <div className="relative group">
-              <button
-                onClick={() => isTablet && setShowGenreDropdown(!showGenreDropdown)}
-                className="hover:text-brand-red transition cursor-pointer"
-              >
-                Genre
-              </button>
-
-              <div
-                className={`absolute mt-2 w-[420px] lg:min-w-[500px] bg-neutral-900 text-white rounded-xl shadow-xl
-                  transition-all duration-300 z-50 p-5 space-y-4lg:opacity-0 lg:invisible
-                  lg:group-hover:opacity-100 lg:group-hover:visible
-                  lg:translate-y-2 lg:group-hover:translate-y-0
-                  ${isTablet ? "left-1/2 -translate-x-1/2" : "left-0"}
-                  ${showGenreDropdown ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-2"}
-                `}
-              >
-
-                {/* MOVIES */}
-                <div>
-                  <p className="text-red-600 mb-2 font-semibold">
-                    Movie Genres
-                  </p>
-
-                  <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-1 mb-3">
-                    {genres.map((genre) => (
-                      <li
-                        key={`movie-${genre.id}`}
-                        onClick={() => {
-                          navigate(`/genre/movie/${genre.id}`);
-                          setShowGenreDropdown(false);
-                        }}
-                        className="px-2 lg:px-3 py-2 rounded-md hover:bg-red-700 cursor-pointer text-xs lg:text-sm text-center whitespace-nowrap truncate transition"
-                      >
-                        {genre.name}
-                      </li>
+              {/* GENRES: hover menu on desktop, plain link on tablets */}
+              <div className="group relative">
+                <NavLink
+                  to="/genres"
+                  className={({ isActive }) =>
+                    `${link({ isActive: isActive || location.pathname.startsWith("/genre/") })} flex items-center gap-1`
+                  }
+                >
+                  Genres <ChevronDown size={14} className="hidden transition group-hover:rotate-180 lg:block" />
+                </NavLink>
+                <div className="invisible absolute left-0 top-full z-50 hidden w-[520px] translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 lg:block">
+                  <div className="grid grid-cols-2 gap-6 rounded-2xl border border-white/10 bg-neutral-950/95 p-5 shadow-2xl backdrop-blur">
+                    {[
+                      { label: "Movie genres", list: genres, type: "movie" },
+                      { label: "TV genres", list: tvGenres, type: "tv" },
+                    ].map((col) => (
+                      <div key={col.type}>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-red">{col.label}</p>
+                        <div className="grid grid-cols-2 gap-x-2">
+                          {col.list.map((g) => (
+                            <Link
+                              key={g.id}
+                              to={`/genre/${col.type}/${g.id}`}
+                              className="truncate rounded-md px-2 py-1.5 text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white"
+                            >
+                              {g.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
                     ))}
-                  </ul>
+                    <Link
+                      to="/genres"
+                      className="col-span-2 rounded-lg border border-white/10 py-2 text-center text-sm text-neutral-300 transition hover:border-brand-red hover:text-white"
+                    >
+                      Browse all genres →
+                    </Link>
+                  </div>
                 </div>
-
-                {/* TV */}
-                <div>
-                  <p className="text-yellow-400 mb-2 font-semibold mt-2">
-                    TV Genres
-                  </p>
-
-                  <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-1">
-                    {tvGenres.map((genre) => (
-                      <li
-                        key={`tv-${genre.id}`}
-                        onClick={() => {
-                          navigate(`/genre/tv/${genre.id}`);
-                          setShowGenreDropdown(false);
-                        }}
-                        className="px-2 lg:px-3 py-2 rounded-md hover:bg-yellow-500 cursor-pointer text-xs lg:text-sm text-center whitespace-nowrap truncate transition"
-                      >
-                        {genre.name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
               </div>
+
+              <NavLink to="/favorites" className={(state) => `${link(state)} flex items-center gap-1.5`}>
+                <Heart size={15} />
+                Favorites
+                {favorites.length > 0 && (
+                  <span className="rounded-full bg-brand-red px-1.5 text-[10px] leading-4 text-neutral-950">{favorites.length}</span>
+                )}
+              </NavLink>
             </div>
           </div>
-        </div>
 
-        {/* RIGHT */}
-        <div className="flex items-center gap-4 relative">
+          {/* RIGHT */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Search bar on laptops and up, icon on tablets and phones */}
+            <button
+              onClick={() => setShowSearch(true)}
+              className="hidden w-60 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-left text-sm text-neutral-400 transition hover:border-white/30 hover:bg-white/10 lg:flex xl:w-72"
+            >
+              <Search size={16} />
+              <span className="flex-1 truncate">Search movies and TV</span>
+              <kbd className="rounded border border-white/15 px-1.5 text-[11px] text-neutral-500">/</kbd>
+            </button>
+            <button onClick={() => setShowSearch(true)} aria-label="Search" className="p-2 text-white hover:text-brand-red lg:hidden">
+              <Search size={22} />
+            </button>
 
-          <button
-            onClick={() => setShowSearchModal(true)}
-            className="p-2 text-white hover:text-brand-red"
-          >
-            <Search size={22} />
-          </button>
-
-
-          <AnimatePresence>
-            {showSearchModal && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="fixed inset-0 z-[999] bg-black/80 backdrop-blur-md flex items-start justify-center pt-24"
-                onClick={() => setShowSearchModal(false)}
-              >
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.9, opacity: 0 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-2xl px-6"
-                >
-                  <div className="flex items-center bg-black/60 border border-white/10 rounded-xl px-4 py-4 gap-3">
-                    <Search className="text-white/60 shrink-0" />
-
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search movies..."
-                      className="w-full bg-transparent text-white outline-none text-lg"
-                      autoFocus
-                    />
-
-                    <button
-                      onClick={() => setShowSearchModal(false)}
-                      className="text-white/60 hover:text-white"
-                    >
-                      <X />
-                    </button>
-                  </div>
-
-                  <AnimatePresence>
-                    {searchQuery.length > 0 && (
-                      <motion.div className="mt-2 bg-neutral-800 rounded-lg shadow-lg overflow-hidden">
-                        {isSearching && (
-                          <div className="p-4 text-center text-neutral-400 text-sm">
-                            Searching...
-                          </div>
-                        )}
-
-                        {!isSearching && searchResults.length > 0 && (
-                          <ul className="divide-y divide-neutral-700 max-h-80 overflow-y-auto">
-                            {searchResults.map((movie) => (
-                              <li key={`${movie.mediaType}-${movie.id}`} className="hover:bg-neutral-700 transition">
-                                <button
-                                  onClick={() => {
-                                    if (movie.mediaType === "tv") {
-                                      openMedia(movie.id, "tv");
-                                    } else {
-                                      openMedia(movie.id, "movie");
-                                    }
-
-                                    setShowSearchModal(false);
-                                    setSearchQuery("");
-                                  }}
-                                  className="flex items-center gap-3 w-full text-left p-3"
-                                >
-                                  <img
-                                    src={movie.poster_path ? getImageUrl(movie.poster_path, "w92") : "https://via.placeholder.com/92x138"}
-                                    className="w-10 h-14 rounded object-cover bg-neutral-700"
-                                  />
-                                  <div className="flex-1">
-                                    <p className="text-sm font-medium text-white truncate">
-                                      {movie.title || movie.name}
-                                    </p>
-                                    <p className="text-xs text-neutral-400">
-                                      {movie.release_date || movie.first_air_date}
-                                    </p>
-                                  </div>
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <button
-            onClick={() => navigate("/favorites")}
-            className="p-2 text-white hover:text-brand-red transition"
-          >
-            <div className="relative">
+            <button
+              onClick={() => navigate("/favorites")}
+              aria-label={`Favorites (${favorites.length})`}
+              className="relative p-2 text-white transition hover:text-brand-red md:hidden"
+            >
               <Heart size={22} />
-
               {favorites.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
+                <span className="absolute right-0 top-0 flex h-5 w-5 items-center justify-center rounded-full bg-brand-red text-[10px] text-neutral-950">
                   {favorites.length}
                 </span>
               )}
-            </div>
-          </button>
+            </button>
 
-
-          <div className="flex items-center gap-2 pl-4 border-l border-white/20">
-            <div className="w-9 h-9 rounded-full overflow-hidden">
-              <img
-                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&h=100"
-                className="w-full h-full object-cover"
-              />
+            {/* Account: in the bar from tablets up, inside the menu on phones */}
+            <div className="hidden sm:block">
+              <AccountButton />
             </div>
+
+            <button
+              onClick={() => setShowMobileMenu((v) => !v)}
+              aria-label={showMobileMenu ? "Close menu" : "Open menu"}
+              className="p-1 text-white md:hidden"
+            >
+              {showMobileMenu ? <X /> : <Menu />}
+            </button>
           </div>
-
-          <button
-            onClick={() => setShowMobileMenu(!showMobileMenu)}
-            className="md:hidden text-white"
-          >
-            {showMobileMenu ? <X /> : <Menu />}
-          </button>
-
         </div>
-      </div>
 
-      {/* MOBILE MENU */}
-      <AnimatePresence>
-        {showMobileMenu && (
-          <motion.div className="absolute top-full right-6 mt-3 w-52 bg-neutral-900 rounded-xl shadow-xl overflow-hidden md:hidden z-50">
-
-            -
-            <Link
-              to="/"
-              onClick={() => setShowMobileMenu(false)}
-              className="block px-4 py-3 text-white hover:text-brand-red"
+        {/* MOBILE MENU */}
+        <AnimatePresence>
+          {showMobileMenu && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden md:hidden"
             >
-              Home
-            </Link>
+              <div className="space-y-1 px-4 pb-4 pt-3">
+                {[
+                  { to: "/", label: "Movies" },
+                  { to: "/tv-show", label: "TV shows" },
+                  { to: "/genres", label: "Genres" },
+                  { to: "/favorites", label: `Favorites${favorites.length ? ` (${favorites.length})` : ""}` },
+                ].map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end
+                    className={({ isActive }) =>
+                      `block rounded-lg px-3 py-3 text-base ${isActive ? "bg-brand-red/15 text-white" : "text-neutral-300 hover:bg-white/5"}`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
 
-            <a href="/" className="block px-4 py-3 text-white">
-              Movie
-            </a>
-            <a href="/#popular" className="block px-4 py-3 text-white">
-              TV Shows
-            </a>
+                {auth.enabled && auth.ready && (
+                  <div className="mt-2 border-t border-white/10 pt-3 sm:hidden">
+                    {auth.user ? (
+                      <div className="flex items-center gap-3 px-3">
+                        <Avatar profile={auth.profile} />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-white">{auth.profile.name}</p>
+                          <p className="truncate text-xs text-neutral-400">{auth.profile.email}</p>
+                        </div>
+                        <button onClick={auth.signOut} className="rounded-lg border border-white/15 px-3 py-2 text-sm text-neutral-200">
+                          Log out
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setShowMobileMenu(false);
+                          auth.openSignIn();
+                        }}
+                        className="w-full rounded-lg bg-brand-red px-3 py-3 text-base font-semibold text-neutral-950"
+                      >
+                        Sign up
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
 
-            <Link
-              to="/genre/movie/28"
-              onClick={() => setShowMobileMenu(false)}
-              className="block px-4 py-3 text-white"
-            >
-              Movie Genres
-            </Link>
-
-            <Link
-              to="/genre/tv/10759"
-              onClick={() => setShowMobileMenu(false)}
-              className="block px-4 py-3 text-white"
-            >
-              TV Genres
-            </Link>
-
-
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav >
+      <SearchOverlay open={showSearch} onClose={() => setShowSearch(false)} />
+    </>
   );
 }
 

@@ -10,7 +10,7 @@ function Footer() {
           <div>
             <Link to="/" className="mb-4 inline-block">
               <span className="text-2xl font-bold">
-                <span className="text-brand-red">CINE</span>
+                <span className="gold-text">CINE</span>
                 <span className="text-white">VERSE</span>
               </span>
             </Link>
@@ -75,7 +75,7 @@ function Footer() {
 
                 <button
                     type="button"
-                    className="w-full rounded-lg bg-red-700 px-3 py-2 text-sm text-white transition-all hover:bg-yellow-500 sm:w-auto"
+                    className="w-full rounded-lg bg-red-700 px-3 py-2 text-sm text-neutral-950 transition-all hover:bg-yellow-500 sm:w-auto"
                 >
                     Subscribe
                 </button>
@@ -93,9 +93,8 @@ function Footer() {
           </p>
 
           <div className="flex flex-wrap justify-center gap-3 sm:justify-end">
-            <a href="/" className="transition-colors hover:text-yellow-500">Privacy Policy</a>
-            <a href="/" className="transition-colors hover:text-yellow-500">Terms of Service</a>
-            <a href="/" className="transition-colors hover:text-yellow-500">Cookie Policy</a>
+            <Link to="/privacy" className="transition-colors hover:text-yellow-500">Privacy Policy</Link>
+            <Link to="/terms" className="transition-colors hover:text-yellow-500">Terms of Service</Link>
           </div>
         </div>
       </div>
