@@ -14,6 +14,7 @@ import WatchPage from "./pages/WatchPage";
 import SignInModal from "./components/SharedComponents/SignInModal";
 import CloudSync from "./components/SharedComponents/CloudSync";
 import GenresPage from "./pages/GenresPage";
+import LegalPage from "./pages/LegalPage";
 
 function App() {
   return (
@@ -40,6 +41,8 @@ function App() {
           <Route path="/watch/:mediaType/:id" element={<WatchPage />} />
           <Route path="/genres" element={<GenresPage />} />
           <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/privacy" element={<LegalPage type="privacy" />} />
+          <Route path="/terms" element={<LegalPage type="terms" />} />
         </Routes>
         <MovieDetailsRoot />
       </main>

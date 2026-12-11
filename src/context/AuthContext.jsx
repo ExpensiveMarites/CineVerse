@@ -9,6 +9,19 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [ready, setReady] = useState(!isAuthEnabled);
     const [showSignIn, setShowSignIn] = useState(false);
+    const [googleEnabled, setGoogleEnabled] = useState(false);
+
+    // Only offer Google if it is switched on in Supabase (Authentication >
+    // Sign In / Providers); otherwise the button leads to an error page.
+    useEffect(() => {
+        if (!isAuthEnabled) return;
+        fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {
+            headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
+        })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((settings) => setGoogleEnabled(Boolean(settings?.external?.google)))
+            .catch(() => setGoogleEnabled(false));
+    }, []);
 
     useEffect(() => {
         if (!supabase) return;
@@ -60,6 +73,7 @@ export function AuthProvider({ children }) {
             value={{
                 enabled: isAuthEnabled,
                 ready,
+                googleEnabled,
                 user,
                 profile,
                 signInWithGoogle,

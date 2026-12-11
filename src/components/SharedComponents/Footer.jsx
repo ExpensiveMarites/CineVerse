@@ -93,9 +93,8 @@ function Footer() {
           </p>
 
           <div className="flex flex-wrap justify-center gap-3 sm:justify-end">
-            <a href="/" className="transition-colors hover:text-yellow-500">Privacy Policy</a>
-            <a href="/" className="transition-colors hover:text-yellow-500">Terms of Service</a>
-            <a href="/" className="transition-colors hover:text-yellow-500">Cookie Policy</a>
+            <Link to="/privacy" className="transition-colors hover:text-yellow-500">Privacy Policy</Link>
+            <Link to="/terms" className="transition-colors hover:text-yellow-500">Terms of Service</Link>
           </div>
         </div>
       </div>

@@ -13,7 +13,7 @@ const GoogleLogo = () => (
 );
 
 function SignInModal() {
-    const { showSignIn, closeSignIn, signInWithGoogle, signInWithEmail } = useAuth();
+    const { showSignIn, closeSignIn, signInWithGoogle, signInWithEmail, googleEnabled } = useAuth();
     const [email, setEmail] = useState("");
     const [status, setStatus] = useState("idle"); // idle | sending | sent
     const [error, setError] = useState("");
@@ -107,18 +107,22 @@ function SignInModal() {
                                 </div>
                             ) : (
                                 <>
-                                    <button
-                                        onClick={google}
-                                        className="mt-6 flex w-full items-center justify-center gap-3 rounded-lg bg-white px-4 py-3 font-semibold text-neutral-900 transition hover:bg-neutral-200"
-                                    >
-                                        <GoogleLogo /> Continue with Google
-                                    </button>
+                                    {googleEnabled && (
+                                        <>
+                                        <button
+                                            onClick={google}
+                                            className="mt-6 flex w-full items-center justify-center gap-3 rounded-lg bg-white px-4 py-3 font-semibold text-neutral-900 transition hover:bg-neutral-200"
+                                        >
+                                            <GoogleLogo /> Continue with Google
+                                        </button>
+    
+                                        <div className="my-5 flex items-center gap-3 text-xs text-neutral-500">
+                                            <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
+                                        </div>
+                                            </>
+                                    )}
 
-                                    <div className="my-5 flex items-center gap-3 text-xs text-neutral-500">
-                                        <span className="h-px flex-1 bg-white/10" /> or <span className="h-px flex-1 bg-white/10" />
-                                    </div>
-
-                                    <form onSubmit={sendLink} noValidate>
+                                    <form onSubmit={sendLink} noValidate className={googleEnabled ? "" : "mt-6"}>
                                         <label htmlFor="signin-email" className="text-sm text-neutral-300">
                                             Email
                                         </label>
