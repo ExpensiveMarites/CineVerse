@@ -24,7 +24,7 @@ function Privacy() {
                     <li>the titles you add to Favorites;</li>
                     <li>your Continue watching list (which title, season and episode you last played).</li>
                 </ul>
-                <p>We don't collect passwords: sign-in uses Google or a one-time email link.</p>
+                <p>We never ask for or store a password. You sign in with Google or a one-time email link.</p>
             </Section>
             <Section title="How we use it">
                 <p>
