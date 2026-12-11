@@ -32,7 +32,7 @@ function SignInModal() {
         try {
             await signInWithGoogle();
         } catch {
-            setError("Couldn't open Google sign-in. Try again or use your email.");
+            setError("Couldn't open Google login. Try again or use your email.");
         }
     };
 
@@ -74,7 +74,7 @@ function SignInModal() {
                         exit={{ y: 16, opacity: 0 }}
                         onMouseDown={(e) => e.stopPropagation()}
                         role="dialog"
-                        aria-label="Sign in"
+                        aria-label="Log in or sign up"
                         className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 text-white shadow-2xl"
                     >
                         <button onClick={closeSignIn} aria-label="Close" className="absolute right-3 top-3 rounded-full p-2 text-neutral-400 hover:bg-white/10 hover:text-white">
@@ -85,8 +85,8 @@ function SignInModal() {
                             <p className="text-2xl font-black tracking-tighter">
                                 <span className="text-brand-red">CINE</span>VERSE
                             </p>
-                            <h2 className="mt-4 text-2xl font-bold">Sign in</h2>
-                            <p className="mt-1 text-sm text-neutral-400">Keep your Favorites and progress on every device.</p>
+                            <h2 className="mt-4 text-2xl font-bold">Log in or sign up</h2>
+                            <p className="mt-1 text-sm text-neutral-400">New here? Your account is created automatically. Keep your Favorites and progress on every device.</p>
 
                             <ul className="mt-5 space-y-2 text-sm text-neutral-300">
                                 <li className="flex items-center gap-3"><Heart size={16} className="text-brand-red" /> Favorites saved to your account</li>
@@ -99,7 +99,7 @@ function SignInModal() {
                                     <Mail className="mx-auto text-brand-red" size={32} />
                                     <p className="mt-3 font-semibold">Check your email</p>
                                     <p className="mt-1 text-sm text-neutral-400">
-                                        We sent a sign-in link to <span className="text-white">{email.trim()}</span>. Open it on this device.
+                                        We sent a login link to <span className="text-white">{email.trim()}</span>. Open it on this device.
                                     </p>
                                     <button onClick={() => setStatus("idle")} className="mt-4 text-sm text-neutral-400 hover:text-white">
                                         Use a different email
@@ -143,7 +143,7 @@ function SignInModal() {
                                             disabled={status === "sending"}
                                             className="mt-3 w-full rounded-lg bg-brand-red px-4 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
                                         >
-                                            {status === "sending" ? "Sending link…" : "Email me a sign-in link"}
+                                            {status === "sending" ? "Sending link…" : "Email me a login link"}
                                         </button>
                                     </form>
                                 </>

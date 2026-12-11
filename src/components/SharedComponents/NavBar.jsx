@@ -202,7 +202,7 @@ function Navbar() {
                           <p className="truncate text-xs text-neutral-400">{auth.profile.email}</p>
                         </div>
                         <button onClick={auth.signOut} className="rounded-lg border border-white/15 px-3 py-2 text-sm text-neutral-200">
-                          Sign out
+                          Log out
                         </button>
                       </div>
                     ) : (
@@ -213,7 +213,7 @@ function Navbar() {
                         }}
                         className="w-full rounded-lg bg-brand-red px-3 py-3 text-base font-semibold text-white"
                       >
-                        Sign in
+                        Log in / Sign up
                       </button>
                     )}
                   </div>

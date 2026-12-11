@@ -34,7 +34,7 @@ export function Avatar({ profile, size = 36 }) {
     );
 }
 
-// "Sign in" when logged out; your picture/initials with a menu when logged in.
+// "Log in / Sign up" when logged out; your picture/initials with a menu when logged in.
 // Renders nothing if sign-in isn't configured, so the site still works.
 function AccountButton() {
     const { enabled, ready, user, profile, openSignIn, signOut } = useAuth();
@@ -62,7 +62,7 @@ function AccountButton() {
                 onClick={openSignIn}
                 className="whitespace-nowrap rounded-full bg-brand-red px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
             >
-                Sign in
+                Log in / Sign up
             </button>
         );
     }
@@ -101,7 +101,7 @@ function AccountButton() {
                         }}
                         className="flex w-full items-center gap-3 border-t border-white/10 px-4 py-3 text-left text-sm text-neutral-200 hover:bg-white/5"
                     >
-                        <LogOut size={16} /> Sign out
+                        <LogOut size={16} /> Log out
                     </button>
                 </div>
             )}
