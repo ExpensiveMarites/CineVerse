@@ -17,10 +17,11 @@ const DEFAULT_SERVER_ID = "vidzee";
 const SERVER_STORAGE_KEY = "cineverse:server";
 
 // Remember the last server the user picked, but fall back if it was removed.
+// Every title starts on the default server. (A remembered choice kept people
+// stuck on a dead server, which made every movie look broken.)
 const getInitialServerId = () => {
     try {
-        const saved = localStorage.getItem(SERVER_STORAGE_KEY);
-        if (saved && EMBED_SERVERS.some((server) => server.id === saved)) return saved;
+        localStorage.removeItem(SERVER_STORAGE_KEY);
     } catch {
         // localStorage can be unavailable (private mode); ignore.
     }
@@ -55,14 +56,6 @@ function WatchPage() {
 
     // When stepping back into the previous season we want its LAST episode.
     const pendingEpisodeRef = useRef(null);
-
-    useEffect(() => {
-        try {
-            localStorage.setItem(SERVER_STORAGE_KEY, serverId);
-        } catch {
-            // ignore
-        }
-    }, [serverId]);
 
     // "Expand player" fills the browser window (not the whole monitor like the
     // player's own fullscreen button). Esc closes it and the page stops scrolling.
@@ -358,8 +351,7 @@ function WatchPage() {
                                     title="Watch player"
                                     className="h-full w-full border-0"
                                     allowFullScreen
-                                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                                    referrerPolicy="origin"
+                                    allow="fullscreen"
                                     onLoad={() => {
                                         if (!playerExpanded) setTimeout(() => window.scrollTo(0, 0), 50);
                                     }}
