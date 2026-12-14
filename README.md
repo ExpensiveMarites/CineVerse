@@ -1,124 +1,155 @@
-# 🎬 CineVerse
+# CineVerse
 
-CineVerse is a responsive movie and TV show web application built with React. It allows users to discover trending, popular, and top rated movies and TV shows, view detailed information, browse by genre, save favorites, and watch available content through the application's media player.
+A movie and TV discovery app with a luxury dark-teal and gold look. Browse what's trending, filter by genre, release date, language and length, watch trailers, and keep your Favorites and watch history synced across devices with an account.
 
-## 🌐 Live Demo
+**Live demo:** https://cine-verse-ebon.vercel.app
 
-[View CineVerse Live](https://cine-verse-ebon.vercel.app/)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Auth_%2B_Postgres-3FCF8E?logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)
 
-## 📸 Screenshots
+---
 
-### Home Page
+## Screenshots
 
-![CineVerse Home Page](raw/home.png)
+| Home | Details |
+|---|---|
+| ![Home page](raw/home.png) | ![Details popup](raw/movie-details.png) |
+| **TV shows** | **Watch page** |
+| ![TV shows](raw/tv-shows.png) | ![Watch page](raw/watch-page.png) |
 
-### Movie Details
+---
 
-![Movie Details](raw/movie-details.png)
+## Features
 
-### TV Shows
+### Discover
+- **Spotlight stage hero.** Trending titles stand on a curved 3D stage. The centre poster gets a gold frame and a spotlight. It auto-advances, and you can swipe, use the arrow keys or click a poster.
+- **Top 10 this week**, popular and top-rated rows, and **Continue watching**.
+- **Search** across movies and TV in one overlay.
 
-![TV Shows](raw/tv-shows.png)
+### Browse by genre
+- Every movie and TV genre has its own page with infinite scroll.
+- **Filters:** a one-tap **New releases** button, a **Released** filter (last 30 days, 3 or 6 months, this year, by decade, by year), **language**, **movie length** and **minimum rating**, plus Popular / Newest / Top rated sorting.
+- Filters live in the URL, so a filtered page can be refreshed, bookmarked or shared.
 
-### Watch Page
+### Details and trailers
+- The info popup plays the official trailer muted in the background. It shows the backdrop until the trailer actually starts, and keeps it if YouTube blocks the video.
+- **More like this:** TMDB recommendations, topped up with popular titles from the same genres so the list is never short.
 
-![Watch Page](raw/watch-page.png)
+### Watch page
+- An ambient blurred backdrop, a player you can expand to fill the browser window, and a **Next episode** button.
+- For TV: season pills and an episode list with thumbnails, runtimes and air dates. Unaired episodes are marked.
+- The season and episode are kept in the URL, so refresh and back keep your place.
 
+### Accounts (optional)
+- Sign in with **Google** or an **email magic link**. There are no passwords to store.
+- **Favorites and watch history sync** between devices. Without an account they're saved in the browser instead.
+- Signing in merges what you saved before logging in into your account.
 
-## ✨ Features
+### Design
+- A dark teal and metallic gold theme, **Cinzel** display type with **Jost** body text, and gold ornament dividers.
+- Responsive from a 375 px phone up to wide desktop screens.
 
-### Movie Discovery
+---
 
-* Browse trending movies
-* Browse popular movies
-* Browse top rated movies
-* View movie information
-* View movie ratings
-* View release dates
-* View movie overviews
-* Browse movies by genre
+## Tech stack
 
-### TV Shows
+| Area | Tools |
+|---|---|
+| Front end | React 19, React Router 7, Vite 8 |
+| Styling | Tailwind CSS 4 (theme tokens in `@theme`), Framer Motion, Lucide icons |
+| Data | [TMDB API](https://www.themoviedb.org/documentation/api) |
+| Auth and database | Supabase (Auth plus Postgres with row-level security) |
+| Hosting | Vercel (static site plus one serverless function) |
+| Code quality | Biome |
 
-* Browse TV shows
-* View TV show information
-* Browse TV shows by genre
-* View seasons and episodes
-* Access the watch page for available episodes
+---
 
-### Search
+## How it's built
 
-* Search for movies and TV shows
-* Display matching results
-* Navigate directly to movie or TV show details
+### The API key never reaches the browser
+All TMDB calls go to `/api/tmdb/...`. A Vercel serverless function ([`api/tmdb.js`](api/tmdb.js)) adds the key on the server and forwards the request. The function:
+- only allows the TMDB endpoints the app uses, and is GET-only, so it can't be used as an open proxy;
+- lets Vercel's CDN cache responses for an hour, which makes pages faster and cuts API calls.
 
-### Movie Details
+In development, Vite's proxy does the same job ([`vite.config.js`](vite.config.js)).
 
-Users can view detailed information about selected movies and TV shows, including:
+### Row-level security
+Each user can only read and write their own rows. Anonymous access is revoked. See [`supabase/schema.sql`](supabase/schema.sql).
 
-* Title
-* Poster
-* Backdrop
-* Overview
-* Rating
-* Release information
-* Genres
-* Additional movie or TV show information
+```sql
+create policy "Own favorites" on public.favorites
+    for all to authenticated
+    using ((select auth.uid()) = user_id)
+    with check ((select auth.uid()) = user_id);
+```
 
-### Favorites
+### Local first, cloud when signed in
+Favorites and history are written to `localStorage` straight away, so the UI never waits on the network. When you sign in, `CloudSync` merges the local data into Supabase and then keeps the two in step.
 
-Users can save movies and TV shows to their favorites and access them through the Favorites page.
+---
 
-### Watch Page
-
-CineVerse includes a dedicated watch page for movies and TV episodes.
-
-The application supports multiple video player sources to provide alternative playback options when a source is unavailable.
-
-### Responsive Design
-
-The interface is designed to work across:
-
-* Desktop
-* Laptop
-* Tablet
-* Mobile devices
-
-## 🛠️ Technologies Used
-
-* React
-* JavaScript
-* Tailwind CSS
-* React Router
-* Vite
-* Framer Motion
-* Lucide React
-* TMDB API
-
-## 📦 Project Structure
+## Project structure
 
 ```text
 CineVerse/
-├── public/
-│
+├── api/
+│   └── tmdb.js              # serverless TMDB proxy (adds the key server-side)
 ├── src/
-│   ├── assets/
 │   ├── components/
-│   │   └── SharedComponents/
-│   ├── context/
-│   ├── pages/
-│   ├── services/
-│   │   └── Api.js
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-│
-├── .gitignore
-├── biome.json
-├── eslint.config.js
-├── index.html
-├── package.json
-├── package-lock.json
-├── postcss.config.js
-├── vite.config.js
-└── README.md
+│   │   ├── HomeComponents/      # SpotlightStage, Top10Row, PosterRow, GenreTiles…
+│   │   ├── ContentComponents/   # detail popups, TrailerHero, MoreLikeThis
+│   │   └── SharedComponents/    # NavBar, SearchOverlay, SignInModal, CloudSync…
+│   ├── context/             # MoviesContext, AuthContext
+│   ├── hooks/               # useWatchHistory, useGenreCovers
+│   ├── lib/supabase.js
+│   ├── pages/               # home, genres, genre filters, watch, favorites, legal
+│   ├── services/Api.js      # all TMDB calls
+│   └── index.css            # theme tokens, gold gradients
+├── supabase/schema.sql      # tables and RLS policies
+├── vercel.json              # SPA rewrites and the /api/tmdb route
+└── vite.config.js           # dev proxy
+```
+
+---
+
+## Run it locally
+
+You need Node 20 or newer, a free [TMDB API key](https://www.themoviedb.org/settings/api) and, optionally, a free [Supabase](https://supabase.com) project for accounts.
+
+```bash
+git clone https://github.com/ExpensiveMarites/CineVerse.git
+cd CineVerse
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:5173
+```
+
+`.env.local`:
+
+```bash
+TMDB_API_KEY=your_tmdb_key           # server-side only, never bundled
+VITE_SUPABASE_URL=https://xxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_...
+```
+
+Without the Supabase values the app still works. Sign-in is just hidden.
+
+Full account setup, including the database and Google sign-in: [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md). Security notes: [`SECURITY.md`](SECURITY.md).
+
+### Deploy on Vercel
+1. Import the repository in Vercel.
+2. Add the three variables above under **Settings → Environment Variables**.
+3. Deploy. `vercel.json` already routes `/api/tmdb/*` to the proxy function.
+
+---
+
+## Credits
+
+- Movie and TV data and images come from [TMDB](https://www.themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.
+- Trailers are YouTube videos listed by TMDB.
+- Playback on the watch page uses third-party embedded players. CineVerse does not host or store any video.
+
+This is a personal portfolio project, made for learning.
