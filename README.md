@@ -14,13 +14,13 @@ A movie and TV discovery app with a luxury dark-teal and gold look. Browse what'
 
 ## Screenshots
 
-![CineVerse home page on desktop and phone](raw/home.png)
+![CineVerse home page on desktop and phone](raw/home-gold.png)
 
 | Details and trailer | Genre filters |
 |:---:|:---:|
-| ![Details popup](raw/movie-details.png) | ![Genre page with filters](raw/genres.png) |
+| ![Details popup](raw/movie-details-gold.png) | ![Genre page with filters](raw/genres-gold.png) |
 | **TV shows** | **Watch page** |
-| ![TV shows](raw/tv-shows.png) | ![Watch page](raw/watch-page.png) |
+| ![TV shows](raw/tv-shows-gold.png) | ![Watch page](raw/watch-page-gold.png) |
 
 ---
 
